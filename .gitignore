@@ -1,0 +1,26 @@
+## Derleme ve çıktı klasörleri
+[Bb]in/
+[Oo]bj/
+[Oo]ut/
+
+## Visual Studio geçici ve kullanıcı dosyaları
+.vs/
+*.user
+*.suo
+*.userprefs
+*.ide/
+
+## Test ve log dosyaları
+TestResults/
+*.log
+
+## NuGet paketleri
+*.nupkg
+packages/
+
+## İşletim sistemi kalıntıları
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store

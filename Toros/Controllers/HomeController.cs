@@ -1,25 +1,53 @@
 using Microsoft.AspNetCore.Mvc;
 using Toros.Models;
-using System.Diagnostics;
+using Toros.Services;
 
 namespace Toros.Controllers
 {
     public class HomeController : Controller
     {
+        private readonly IIisService _iisService;
+        private readonly IFileViewerService _fileViewerService;
+
+        public HomeController(IIisService iisService, IFileViewerService fileViewerService)
+        {
+            _iisService = iisService;
+            _fileViewerService = fileViewerService;
+        }
+
         public IActionResult Index()
         {
-            return View();
+            var data = _iisService.GetIisApplications();
+            return View(data);
         }
 
-        public IActionResult Privacy()
+        [HttpPost]
+        public IActionResult RecycleAppPool([FromBody] string poolName)
         {
-            return View();
+            bool result = _iisService.RecycleAppPool(poolName);
+            return Json(new { success = result, message = result ? $"{poolName} başarıyla recycle edildi." : "İşlem Başarısız." });
         }
 
-        [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
-        public IActionResult Error()
+        [HttpPost]
+        public IActionResult ToggleAppPoolState([FromBody] string poolName)
         {
-            return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
+            bool result = _iisService.ToggleAppPoolState(poolName);
+            return Json(new { success = result, message = result ? "Pool durumu değiştirildi." : "İşlem Başarısız." });
+        }
+
+        // Modal içine yüklenecek HTML içeriği
+        [HttpGet]
+        public IActionResult ViewConfigFile(string path, string type)
+        {
+            var model = _fileViewerService.GetConfigFileContent(path, type);
+            return PartialView("_FileDetailModal", model);
+        }
+
+        [HttpGet]
+        public IActionResult ViewBinFolder(string path)
+        {
+            var model = _fileViewerService.GetBinFolderDetails(path);
+            return PartialView("_FileDetailModal", model);
         }
     }
 }

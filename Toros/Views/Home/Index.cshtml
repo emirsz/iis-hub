@@ -1,8 +1,329 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@model List<Toros.Models.IisAppViewModel>
+@{
+    ViewData["Title"] = "Toros - IIS Yönetim Portalı";
+    var runningCount = Model.Count(x => x.PoolState == "Started");
+    var stoppedCount = Model.Count(x => x.PoolState != "Started");
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- CDN: Bootstrap Icons -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<style>
+    .pulse-indicator {
+        display: inline-block;
+        width: 9px;
+        height: 9px;
+        border-radius: 50%;
+    }
+
+    .pulse-started {
+        background-color: #198754;
+        box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7);
+        animation: pulseGreen 1.8s infinite;
+    }
+
+    .pulse-stopped {
+        background-color: #dc3545;
+    }
+
+    @@keyframes pulseGreen {
+        0% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(25, 135, 84, 0.7);
+        }
+
+        70% {
+            transform: scale(1);
+            box-shadow: 0 0 0 7px rgba(25, 135, 84, 0);
+        }
+
+        100% {
+            transform: scale(0.95);
+            box-shadow: 0 0 0 0 rgba(25, 135, 84, 0);
+        }
+    }
+
+    .hover-shadow:hover {
+        background-color: #f8fafc;
+    }
+
+    .btn-action {
+        transition: all 0.2s ease-in-out;
+    }
+
+        .btn-action:hover {
+            transform: translateY(-1px);
+        }
+</style>
+
+<div class="container-fluid py-4 px-lg-5">
+    <!-- Header -->
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 pb-2 border-bottom">
+        <div>
+            <h4 class="fw-bold mb-1 d-flex align-items-center gap-2">
+                <i class="bi bi-hdd-network text-primary"></i> Toros IIS Management Console
+            </h4>
+            <p class="text-muted small mb-0">Sunucu üzerindeki Application Pool durumları ve konfigürasyon dosyaları</p>
+        </div>
+        <div class="d-flex gap-2 mt-2 mt-sm-0">
+            <button class="btn btn-outline-secondary btn-sm" onclick="location.reload()">
+                <i class="bi bi-arrow-clockwise"></i> Yenile
+            </button>
+        </div>
+    </div>
+
+    <!-- KPI Kartları -->
+    <div class="row g-3 mb-4">
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center">
+                    <div class="p-3 bg-primary-subtle text-primary rounded-3 me-3">
+                        <i class="bi bi-layers fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Toplam Uygulama</div>
+                        <h4 class="fw-bold mb-0">@Model.Count</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center">
+                    <div class="p-3 bg-success-subtle text-success rounded-3 me-3">
+                        <i class="bi bi-play-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Çalışan Pool'lar</div>
+                        <h4 class="fw-bold mb-0 text-success">@runningCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-12 col-sm-4">
+            <div class="card border-0 shadow-sm rounded-3">
+                <div class="card-body d-flex align-items-center">
+                    <div class="p-3 bg-danger-subtle text-danger rounded-3 me-3">
+                        <i class="bi bi-stop-circle fs-4"></i>
+                    </div>
+                    <div>
+                        <div class="text-muted small fw-medium">Duran Pool'lar</div>
+                        <h4 class="fw-bold mb-0 text-danger">@stoppedCount</h4>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Bildirim Rozeti -->
+    <div id="alertBox" class="alert d-none shadow-sm" role="alert"></div>
+
+    <!-- Tablo Kartı -->
+    <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
+        <div class="card-header bg-white py-3 border-light d-flex flex-wrap align-items-center justify-content-between gap-2">
+            <div class="input-group input-group-sm" style="max-width: 320px;">
+                <span class="input-group-text bg-light border-end-0"><i class="bi bi-search text-muted"></i></span>
+                <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Site, path veya pool ara...">
+            </div>
+            <span class="text-muted small">
+                <i class="bi bi-info-circle me-1"></i> Durumu değiştirmek için durum butonuna, yeniden başlatmak için <b>Recycle</b> butonuna tıklayın.
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0" id="appsTable">
+                    <thead class="table-light text-muted small text-uppercase">
+                        <tr>
+                            <th class="ps-4">Site & Path</th>
+                            <th>Application Pool</th>
+                            <th>Durum</th>
+                            <th>Eylemler</th>
+                            <th class="text-center">Web.Config</th>
+                            <th class="text-center">log4net.config</th>
+                            <th class="text-center">bin</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            var isRunning = item.PoolState == "Started";
+                            <tr class="hover-shadow">
+                                <td class="ps-4">
+                                    <div class="fw-semibold text-dark">@item.SiteName</div>
+                                    <div class="text-secondary small font-monospace"><i class="bi bi-folder2 me-1"></i>@item.AppPath</div>
+                                </td>
+                                <td>
+                                    <span class="badge bg-light text-secondary border fw-normal">
+                                        <i class="bi bi-server me-1"></i>@item.AppPoolName
+                                    </span>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-action rounded-pill px-3 @(isRunning ? "btn-outline-success" : "btn-outline-danger")"
+                                            onclick="toggleAppPoolState('@item.AppPoolName', this)"
+                                            title="Durumu değiştirmek için tıkla">
+                                        <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
+                                        @item.PoolState
+                                    </button>
+                                </td>
+                                <td>
+                                    <button class="btn btn-sm btn-action btn-outline-primary shadow-sm"
+                                            onclick="recycleAppPool('@item.AppPoolName', this)"
+                                            title="Havuzu yeniden başlat">
+                                        <i class="bi bi-arrow-repeat me-1"></i> Recycle
+                                    </button>
+                                </td>
+                                <td class="text-center">
+                                    @if (item.HasWebConfig)
+                                    {
+                                        <button class="btn btn-sm btn-light border btn-action text-primary"
+                                                onclick="openFileModal('/Home/ViewConfigFile', '@Uri.EscapeDataString(item.WebConfigPath)', 'Web.config')">
+                                            <i class="bi bi-file-earmark-code me-1"></i> web.config
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.HasLog4NetConfig)
+                                    {
+                                        <button class="btn btn-sm btn-light border btn-action text-info"
+                                                onclick="openFileModal('/Home/ViewConfigFile', '@Uri.EscapeDataString(item.Log4NetConfigPath)', 'log4net.config')">
+                                            <i class="bi bi-file-earmark-text me-1"></i> log4net
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.HasBinFolder)
+                                    {
+                                        <button class="btn btn-sm btn-light border btn-action text-secondary"
+                                                onclick="openBinModal('/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
+                                            <i class="bi bi-folder-symlink me-1"></i> bin/
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">-</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
 </div>
+
+<!-- Modal -->
+<div class="modal fade" id="detailModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-xl modal-dialog-centered">
+        <div class="modal-content shadow-lg border-0" id="modalContent"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Tabloda hızlı arama filtresi
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const query = e.target.value.toLowerCase();
+            const rows = document.querySelectorAll('#appsTable tbody tr');
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(query) ? '' : 'none';
+            });
+        });
+
+        function showAlert(message, isSuccess) {
+            const alertBox = document.getElementById('alertBox');
+            alertBox.className = `alert ${isSuccess ? 'alert-success' : 'alert-danger'} shadow-sm`;
+            alertBox.innerHTML = `<i class="bi ${isSuccess ? 'bi-check-circle' : 'bi-exclamation-triangle'} me-2"></i>${message}`;
+            alertBox.classList.remove('d-none');
+            setTimeout(() => alertBox.classList.add('d-none'), 3500);
+        }
+
+        async function recycleAppPool(appPoolName, btn) {
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Yenileniyor...`;
+
+            try {
+                const res = await fetch('/Home/RecycleAppPool', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appPoolName)
+                });
+                const data = await res.json();
+                showAlert(data.message, data.success);
+            } catch {
+                showAlert('İstek sırasında bir hata oluştu.', false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        async function toggleAppPoolState(appPoolName, btn) {
+            const originalHtml = btn.innerHTML;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1"></span> Bekleyin...`;
+
+            try {
+                const res = await fetch('/Home/ToggleAppPoolState', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(appPoolName)
+                });
+                const data = await res.json();
+                showAlert(data.message, data.success);
+                if (data.success) {
+                    setTimeout(() => location.reload(), 1000);
+                }
+            } catch {
+                showAlert('İstek sırasında bir hata oluştu.', false);
+            } finally {
+                btn.disabled = false;
+                btn.innerHTML = originalHtml;
+            }
+        }
+
+        const modalEl = document.getElementById('detailModal');
+        const modalContent = document.getElementById('modalContent');
+        const bsModal = new bootstrap.Modal(modalEl);
+
+        function showLoadingInModal() {
+            modalContent.innerHTML = `
+                        <div class="modal-body text-center py-5">
+                            <div class="spinner-border text-primary" role="status"></div>
+                            <p class="mt-2 mb-0 text-muted small">Dosya içeriği yükleniyor...</p>
+                        </div>`;
+            bsModal.show();
+        }
+
+        async function openFileModal(url, encodedPath, type) {
+            showLoadingInModal();
+            try {
+                const res = await fetch(`${url}?path=${encodedPath}&type=${type}`);
+                modalContent.innerHTML = await res.text();
+            } catch {
+                modalContent.innerHTML = '<div class="modal-body text-danger p-4">Dosya yüklenemedi.</div>';
+            }
+        }
+
+        async function openBinModal(url, encodedPath) {
+            showLoadingInModal();
+            try {
+                const res = await fetch(`${url}?path=${encodedPath}`);
+                modalContent.innerHTML = await res.text();
+            } catch {
+                modalContent.innerHTML = '<div class="modal-body text-danger p-4">Klasör yüklenemedi.</div>';
+            }
+        }
+    </script>
+}

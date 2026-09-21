@@ -1,4 +1,4 @@
-namespace Pusula.Models
+namespace Toros.Models
 {
     public class ErrorViewModel
     {

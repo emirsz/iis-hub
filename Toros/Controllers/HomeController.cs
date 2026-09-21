@@ -1,8 +1,8 @@
 using Microsoft.AspNetCore.Mvc;
-using Pusula.Models;
+using Toros.Models;
 using System.Diagnostics;
 
-namespace Pusula.Controllers
+namespace Toros.Controllers
 {
     public class HomeController : Controller
     {

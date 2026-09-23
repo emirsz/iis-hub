@@ -67,7 +67,7 @@ namespace Toros.Helpers
             { "processmodel", "İşlem Modeli" }
         };
 
-        public static object FormatValue(string fullKey, object rawVal)
+        public static object FormatValue(string fullKey, object? rawVal)
         {
             if (rawVal == null) return "-";
 
@@ -84,7 +84,7 @@ namespace Toros.Helpers
                 return (long)tsMin.TotalMinutes;
             }
 
-            string valStr = rawVal.ToString();
+            string valStr = rawVal.ToString() ?? "";
 
             switch (fullKey.ToLowerInvariant())
             {

@@ -6,6 +6,7 @@
         public string AppPath { get; set; } = string.Empty;
         public string AppPoolName { get; set; } = string.Empty;
         public string PoolState { get; set; } = string.Empty;
+        public string PipelineMode { get; set; } = string.Empty;
 
         // Dosya / Dizin Varlığı
         public bool HasWebConfig { get; set; }

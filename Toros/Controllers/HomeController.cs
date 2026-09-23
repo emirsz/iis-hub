@@ -17,8 +17,13 @@ namespace Toros.Controllers
 
         public IActionResult Index()
         {
-            var data = _iisService.GetIisApplications();
-            return View(data);
+            var model = new DashboardViewModel
+            {
+                MachineName = Environment.MachineName,
+                HostName = Request.Host.Value,
+                Applications = _iisService.GetIisApplications()
+            };
+            return View(model);
         }
 
         [HttpPost]
@@ -48,6 +53,13 @@ namespace Toros.Controllers
         {
             var model = _fileViewerService.GetBinFolderDetails(path);
             return PartialView("_FileDetailModal", model);
+        }
+
+        [HttpGet]
+        public IActionResult ViewPoolSettings(string poolName)
+        {
+            var model = _iisService.GetPoolAdvancedSettings(poolName);
+            return PartialView("_PoolSettingsModal", model);
         }
     }
 }

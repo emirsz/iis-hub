@@ -7,5 +7,7 @@ namespace Toros.Services
             List<IisAppViewModel> GetIisApplications();
             bool RecycleAppPool(string appPoolName);
             bool ToggleAppPoolState(string appPoolName);
-        }
+            PoolAdvancedSettingsViewModel GetPoolAdvancedSettings(string poolName);
+
+    }
     }

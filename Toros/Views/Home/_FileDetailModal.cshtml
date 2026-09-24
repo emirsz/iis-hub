@@ -44,10 +44,22 @@
             </table>
         </div>
     }
-    else
+@*     else
     {
         <div class="p-3 bg-dark">
             <pre class="m-0 text-light font-monospace" style="max-height: 65vh; overflow: auto; font-size: 0.8rem; white-space: pre-wrap; word-break: break-all;"><code>@Model.Content</code></pre>
+        </div>
+    } *@
+    else
+    {
+        <div class="p-0 bg-dark">
+            <div id="monacoEditorContainer"
+                 data-file-name="@Model.Title"
+                 style="width: 100%; height: 65vh;">
+            </div>
+
+            <!-- İçeriği güvenli şekilde taşımak için kullanılıyor -->
+            <textarea id="monacoFileContent" class="d-none">@Model.Content</textarea>
         </div>
     }
 </div>

@@ -288,7 +288,137 @@
 </div>
 
 @section Scripts {
+    <script src="~/monaco/min/vs/loader.js"></script>
+
     <script>
+        require.config({
+            paths: {
+                vs: '/monaco/min/vs'
+            }
+        });
+
+        let monacoLoadTask = null;
+        let currentMonacoEditor = null;
+
+        function loadMonaco() {
+            if (!monacoLoadTask) {
+                monacoLoadTask = new Promise((resolve, reject) => {
+                    require(
+                        ['vs/editor/editor.main'],
+                        () => resolve(window.monaco),
+                        reject
+                    );
+                });
+            }
+
+            return monacoLoadTask;
+        }
+
+        function getMonacoLanguage(fileName) {
+            const normalizedName = (fileName || '').toLowerCase().trim();
+
+            // web.config ve tüm .config dosyaları XML'dir
+            if (
+                normalizedName === 'web.config' ||
+                normalizedName.endsWith('.config') ||
+                normalizedName.includes('config')
+            ) {
+                return 'xml';
+            }
+
+            const extension = normalizedName
+                .split('.')
+                .pop();
+
+            switch (extension) {
+                case 'xml':
+                    return 'xml';
+
+                case 'json':
+                    return 'json';
+
+                case 'cs':
+                    return 'csharp';
+
+                case 'js':
+                    return 'javascript';
+
+                case 'ts':
+                    return 'typescript';
+
+                case 'css':
+                    return 'css';
+
+                case 'html':
+                case 'htm':
+                    return 'html';
+
+                case 'sql':
+                    return 'sql';
+
+                case 'ps1':
+                    return 'powershell';
+
+                case 'yaml':
+                case 'yml':
+                    return 'yaml';
+
+                default:
+                    return 'plaintext';
+            }
+        }
+
+        async function initializeMonacoEditor() {
+            const container = document.getElementById('monacoEditorContainer');
+            const contentElement = document.getElementById('monacoFileContent');
+
+            if (!container || !contentElement) {
+                return;
+            }
+
+            if (currentMonacoEditor) {
+                currentMonacoEditor.dispose();
+                currentMonacoEditor = null;
+            }
+
+            const monaco = await loadMonaco();
+
+            const fileName = container.dataset.fileName || '';
+            const fileContent = contentElement.value || '';
+            const language = getMonacoLanguage(fileName);
+
+            const model = monaco.editor.createModel(
+                fileContent,
+                language
+            );
+
+            currentMonacoEditor = monaco.editor.create(container, {
+                model: model,
+                theme: 'vs',
+                readOnly: true,
+                automaticLayout: true,
+                minimap: {
+                    enabled: false
+                },
+                wordWrap: 'on',
+                scrollBeyondLastLine: false,
+                fontSize: 13,
+                lineNumbers: 'on',
+                padding: {
+                    top: 10,
+                    bottom: 10
+                },
+                bracketPairColorization: {
+                    enabled: true
+                }
+            });
+
+            // Modal görünür hale geldikten sonra boyutu tekrar hesapla
+            setTimeout(() => {
+                currentMonacoEditor?.layout();
+            }, 100);
+        }
+
         document.getElementById('searchInput').addEventListener('input', function(e) {
             const query = e.target.value.toLowerCase();
             const rows = document.querySelectorAll('#appsTable tbody tr');
@@ -355,6 +485,16 @@
         const modalContent = document.getElementById('modalContent');
         const bsModal = new bootstrap.Modal(modalEl);
 
+        modalEl.addEventListener('hidden.bs.modal', function() {
+            if (currentMonacoEditor) {
+                currentMonacoEditor.dispose();
+                currentMonacoEditor = null;
+            }
+
+            modalContent.innerHTML = '';
+        });
+
+
         function showLoadingInModal() {
             modalContent.innerHTML = `
                         <div class="modal-body text-center py-5">
@@ -365,12 +505,26 @@
         }
 
         async function openFileModal(url, encodedPath, type) {
+            if (currentMonacoEditor) {
+                currentMonacoEditor.dispose();
+                currentMonacoEditor = null;
+            }
+
             showLoadingInModal();
+
             try {
                 const res = await fetch(`${url}?path=${encodedPath}&type=${type}`);
+
+                if (!res.ok) {
+                    throw new Error('Dosya yüklenemedi.');
+                }
+
                 modalContent.innerHTML = await res.text();
+
+                await initializeMonacoEditor();
             } catch {
-                modalContent.innerHTML = '<div class="modal-body text-danger p-4">Dosya yüklenemedi.</div>';
+                modalContent.innerHTML =
+                    '<div class="modal-body text-danger p-4">Dosya yüklenemedi.</div>';
             }
         }
 

@@ -165,6 +165,8 @@ namespace Toros.Services
 
             return model;
         }
+
+        //region apppoolmetadatasız
         //public PoolAdvancedSettingsViewModel GetPoolAdvancedSettings(string poolName)
         //{
         //    var model = new PoolAdvancedSettingsViewModel { PoolName = poolName };
@@ -222,5 +224,6 @@ namespace Toros.Services
 
         //    return model;
         //}
+        //endregion
     }
 }

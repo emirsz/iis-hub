@@ -61,5 +61,12 @@ namespace Toros.Controllers
             var model = _iisService.GetPoolAdvancedSettings(poolName);
             return PartialView("_PoolSettingsModal", model);
         }
+
+        [HttpGet]
+        public IActionResult ViewAppFeatures(string siteName, string appPath)
+        {
+            var model = _iisService.GetAppFeatures(siteName, appPath);
+            return PartialView("_AppFeaturesModal", model);
+        }
     }
 }

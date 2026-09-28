@@ -1,6 +1,7 @@
 ﻿using Microsoft.Web.Administration;
-using Toros.Models;
+using System.Xml.Linq;
 using Toros.Helpers;
+using Toros.Models;
 
 namespace Toros.Services
 {
@@ -165,8 +166,163 @@ namespace Toros.Services
 
             return model;
         }
+        public AppFeaturesViewModel GetAppFeatures(string siteName, string appPath)
+        {
+            var model = new AppFeaturesViewModel
+            {
+                SiteName = siteName,
+                AppPath = appPath
+            };
 
-        //region apppoolmetadatasız
+
+            #region Http Response Headers
+            
+            try
+            {
+                using (var sm = new Microsoft.Web.Administration.ServerManager())
+                {
+                    // Path formatını hazırlama (Örn: "/AppPool" veya "/")
+                    string normalizedPath = string.IsNullOrWhiteSpace(appPath) ? "/" : appPath.Trim();
+                    if (!normalizedPath.StartsWith("/")) normalizedPath = "/" + normalizedPath;
+                    if (normalizedPath.Length > 1 && normalizedPath.EndsWith("/")) normalizedPath = normalizedPath.TrimEnd('/');
+
+                    // 1. Web konfigürasyonunu alıyoruz
+                    var config = sm.GetWebConfiguration(siteName, normalizedPath);
+
+                    // 2. Doğru ana bölüm: system.webServer/httpProtocol
+                    var httpProtocolSection = config.GetSection("system.webServer/httpProtocol");
+
+                    if (httpProtocolSection != null)
+                    {
+                        // 3. customHeaders bu bölümün altındaki bir ögedir
+                        var customHeadersElement = httpProtocolSection.GetChildElement("customHeaders");
+                        if (customHeadersElement != null)
+                        {
+                            var collection = customHeadersElement.GetCollection();
+                            foreach (Microsoft.Web.Administration.ConfigurationElement header in collection)
+                            {
+                                var name = header.GetAttributeValue("name")?.ToString() ?? "";
+                                var value = header.GetAttributeValue("value")?.ToString() ?? "";
+                                var entryType = header.IsLocallyStored ? "Yerel" : "Devralınmış";
+
+                                if (!string.IsNullOrEmpty(name))
+                                {
+                                    model.Headers.Add(new HeaderItem
+                                    {
+                                        Name = name,
+                                        Value = value,
+                                        EntryType = entryType
+                                    });
+                                }
+                            }
+                        }
+                    }
+#endregion
+
+            #region Authentication
+                    // ==========================================
+                    // 2. KİMLİK DOĞRULAMA (AUTHENTICATION)
+                    // ==========================================
+                    var authDefinitions = new[]
+            {
+                new {
+                    Name = "Anonim Kimlik Doğrulaması",
+                    Section = "system.webServer/security/authentication/anonymousAuthentication",
+                    Attribute = "enabled",
+                    ResponseType = "-",
+                    IsSpecialMode = false
+                },
+                new {
+                    Name = "ASP.NET Kimliğe Bürünme",
+                    Section = "system.web/identity",
+                    Attribute = "impersonate",
+                    ResponseType = "-",
+                    IsSpecialMode = false
+                },
+                new {
+                    Name = "Forms Kimlik Doğrulaması",
+                    Section = "system.web/authentication",
+                    Attribute = "mode",
+                    ResponseType = "HTTP 302 Oturum Açma/Yönlendirme",
+                    IsSpecialMode = true
+                },
+                new {
+                    Name = "Windows Kimlik Doğrulaması",
+                    Section = "system.webServer/security/authentication/windowsAuthentication",
+                    Attribute = "enabled",
+                    ResponseType = "HTTP 401 Sınaması",
+                    IsSpecialMode = false
+                }
+            };
+
+            foreach (var authDef in authDefinitions)
+            {
+                try
+                {
+                    var section = config.GetSection(authDef.Section);
+                    if (section == null)
+                    {
+                        model.Auths.Add(new AuthItem
+                        {
+                            Name = authDef.Name,
+                            isEnabled = false,
+                            ResponseType = "Bölüm Bulunamadı"
+                        });
+                        continue;
+                    }
+
+                    bool enabled;
+                    if (authDef.IsSpecialMode)
+                    {
+                        var modeValue = section.GetAttributeValue(authDef.Attribute)?.ToString() ?? string.Empty;
+                        enabled = modeValue.Equals("Forms", StringComparison.OrdinalIgnoreCase);
+                    }
+                    else
+                    {
+                        var rawValue = section.GetAttributeValue(authDef.Attribute);
+                        enabled = rawValue is bool b && b;
+                    }
+
+                    model.Auths.Add(new AuthItem
+                    {
+                        Name = authDef.Name,
+                        isEnabled = enabled,
+                        ResponseType = authDef.ResponseType
+                    });
+                }
+                catch
+                {
+                    // IIS üzerinde o rol/özellik (örn. Windows Auth modülü) kurulu değilse
+                    model.Auths.Add(new AuthItem
+                    {
+                        Name = authDef.Name,
+                        isEnabled = false,
+                        ResponseType = "Yüklü Değil / Erişilemedi"
+                    });
+                }
+            }
+                    #endregion
+
+                }
+            }
+
+            #region catch exceptions
+            catch (Exception ex)
+    {
+        // Tüm config dosyası açılamazsa (örn. disk bozuk, yetki yok, web.config XML sözdizimi bozuk)
+        model.Headers.Add(new HeaderItem
+        {
+        Name = "Yapılandırma Hatası",
+            Value = ex.Message,
+            EntryType = "Kritik"
+        });
+            }       
+            #endregion
+
+return model;
+}
+        
+        #region without apppoolmetadata
         //public PoolAdvancedSettingsViewModel GetPoolAdvancedSettings(string poolName)
         //{
         //    var model = new PoolAdvancedSettingsViewModel { PoolName = poolName };
@@ -224,6 +380,6 @@ namespace Toros.Services
 
         //    return model;
         //}
-        //endregion
+        #endregion
     }
 }

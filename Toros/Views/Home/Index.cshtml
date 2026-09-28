@@ -181,16 +181,22 @@
                                     <div class="fw-semibold text-dark">@item.SiteName</div>
                                     <div class="text-secondary font-monospace" style="font-size: 0.75rem;"><i class="bi bi-folder2 me-1"></i>@item.AppPath</div>
                                 </td>
-<td>
+                                <td>
                                     <div class="d-flex align-items-center gap-1">
                                         <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.75rem;">
                                             <i class="bi bi-server me-1"></i>@item.AppPoolName
                                         </span>
-                                        <button type="button" class="btn btn-xs btn-outline-secondary border-0 p-0 text-muted" 
+                                        <button type="button" class="btn btn-xs btn-outline-secondary border-0 p-0 text-muted"
                                                 style="font-size: 0.85rem; line-height: 1;"
-                                                onclick="openPoolSettingsModal('@item.AppPoolName')" 
+                                                onclick="openPoolSettingsModal('@item.AppPoolName')"
                                                 title="Gelişmiş Ayarlar">
                                             <i class="bi bi-gear-fill text-secondary"></i>
+                                        </button>
+                                        <button type="button" class="btn btn-xs btn-outline-primary border-0 p-0 text-primary ms-1"
+                                                style="font-size: 0.85rem; line-height: 1;"
+                                                onclick="openAppFeaturesModal('@item.SiteName', '@item.AppPath')"
+                                                title="HTTP Yanıt Üstbilgileri">
+                                            <i class="bi bi-globe"></i>
                                         </button>
                                     </div>
                                 </td>
@@ -545,6 +551,16 @@
                 modalContent.innerHTML = await res.text();
             } catch {
                 modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Ayarlar yüklenemedi.</div>';
+            }
+        }
+
+        async function openAppFeaturesModal(siteName, appPath) {
+            showLoadingInModal();
+            try {
+                const res = await fetch(`/Home/ViewAppFeatures?siteName=${encodeURIComponent(siteName)}&appPath=${encodeURIComponent(appPath)}`);
+                modalContent.innerHTML = await res.text();
+            } catch {
+                modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Özellikler yüklenemedi.</div>';
             }
         }
 

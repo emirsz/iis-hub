@@ -1,0 +1,95 @@
+﻿@model Toros.Models.LogViewerViewModel
+
+<div class="modal-header py-2 px-3 bg-light border-bottom">
+    <div class="d-flex align-items-center gap-2">
+        <i class="bi bi-terminal-fill text-dark"></i>
+        <h6 class="modal-title fw-bold text-dark mb-0" style="font-size: 0.85rem;">
+            Uygulama Logları — <span class="text-primary font-monospace">@(Model.SelectedFileName ?? "Dosya Yok")</span>
+        </h6>
+    </div>
+    <button type="button" class="btn-close btn-sm" data-bs-dismiss="modal" aria-label="Kapat"></button>
+</div>
+
+<div class="modal-body p-0">
+    @if (!string.IsNullOrEmpty(Model.ErrorMessage) && Model.Files.Count == 0)
+    {
+        <div class="alert alert-warning m-3 py-2 small mb-0">
+            <i class="bi bi-exclamation-triangle me-1"></i> @Model.ErrorMessage
+        </div>
+    }
+    else
+    {
+        <div class="row g-0">
+            <!-- Sol Panel: Log Dosyaları -->
+            <div class="col-4 border-end bg-light" style="max-height: 72vh; overflow-y: auto;">
+                <div class="p-2 border-bottom small fw-bold text-secondary text-uppercase d-flex justify-content-between align-items-center" style="font-size: 0.68rem;">
+                    <span><i class="bi bi-folder2-open me-1"></i> Dosyalar (@Model.Files.Count)</span>
+                </div>
+                <div class="list-group list-group-flush" style="font-size: 0.72rem;">
+                    @foreach (var file in Model.Files)
+                    {
+                        var isSelected = file.FullPath == Model.SelectedFilePath;
+                        <button type="button"
+                                class="list-group-item list-group-item-action py-2 px-2 @(isSelected ? "active text-white" : "")"
+                                onclick="openLogsModal('', '@file.FileName')">
+                            <div class="d-flex justify-content-between align-items-center">
+                                <span class="text-truncate font-monospace fw-semibold" style="max-width: 140px;" title="@file.FileName">
+                                    <i class="bi bi-file-earmark-text me-1"></i>@file.FileName
+                                </span>
+                                <span class="badge @(isSelected ? "bg-light text-dark" : "bg-secondary-subtle text-secondary") py-0" style="font-size: 0.62rem;">
+                                    @(file.FileSizeBytes / 1024) KB
+                                </span>
+                            </div>
+                            <div class="mt-1" style="font-size: 0.65rem; opacity: 0.85;">
+                                @file.LastModified.ToString("dd.MM.yyyy HH:mm")
+                            </div>
+                        </button>
+                    }
+                </div>
+            </div>
+
+            <!-- Sağ Panel: Terminal / İçerik Görünümü -->
+            <div class="col-8 bg-dark text-light p-3" style="max-height: 72vh; overflow-y: auto; font-family: Consolas, 'Courier New', monospace; font-size: 0.72rem;">
+                @if (Model.LogLines.Count == 0)
+                {
+                    <div class="text-secondary text-center py-4">Seçili log dosyasında görüntülenecek veri bulunamadı.</div>
+                }
+                else
+                {
+                    <div class="text-secondary pb-2 mb-2 border-bottom border-secondary small d-flex justify-content-between">
+                        <span># Son @Model.LogLines.Count satır gösteriliyor</span>
+                        <span class="badge bg-secondary-subtle text-dark">Canlı Okuma</span>
+                    </div>
+                    @foreach (var line in Model.LogLines)
+                    {
+                        <div class="text-break py-0" style="line-height: 1.45;">
+                            @if (line.Contains("ERROR", StringComparison.OrdinalIgnoreCase) || line.Contains(" 500 ") || line.Contains("Exception", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="text-danger fw-bold">@line</span>
+                            }
+                            else if (line.Contains("WARN", StringComparison.OrdinalIgnoreCase) || line.Contains(" 404 ") || line.Contains(" 401 "))
+                            {
+                                <span class="text-warning">@line</span>
+                            }
+                            else if (line.Contains("Recycle", StringComparison.OrdinalIgnoreCase) || line.Contains("State:", StringComparison.OrdinalIgnoreCase))
+                            {
+                                <span class="text-info">@line</span>
+                            }
+                            else
+                            {
+                                <span class="text-light">@line</span>
+                            }
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    }
+</div>
+
+<div class="modal-footer py-1 px-3 bg-light border-top justify-content-between">
+    <span class="text-muted font-monospace small text-truncate" style="font-size: 0.68rem; max-width: 80%;" title="@Model.DirectoryPath">
+        <i class="bi bi-hdd me-1"></i> @Model.DirectoryPath
+    </span>
+    <button type="button" class="btn btn-secondary btn-sm py-0 px-2" data-bs-dismiss="modal" style="font-size: 0.72rem;">Kapat</button>
+</div>

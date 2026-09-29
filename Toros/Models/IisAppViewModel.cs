@@ -15,7 +15,12 @@
         public bool HasLog4NetConfig { get; set; }
         public string Log4NetConfigPath { get; set; } = string.Empty;
 
+        public bool HasAppSettings { get; set; }
+        public string AppSettingsPath { get; set; } = string.Empty;
+
         public bool HasBinFolder { get; set; }
         public string BinFolderPath { get; set; } = string.Empty;
+        public string PhysicalPath { get; set; } = string.Empty;
+        public bool HasLogsFolder { get; set; }
     }
 }

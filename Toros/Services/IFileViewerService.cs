@@ -6,5 +6,6 @@ namespace Toros.Services
     {
         FileDetailViewModel GetConfigFileContent(string filePath, string fileType);
         FileDetailViewModel GetBinFolderDetails(string binFolderPath);
+        LogViewerViewModel GetApplicationLogs(string? physicalPath, string? selectedFile = null);
     }
 }

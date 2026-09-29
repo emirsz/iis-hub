@@ -29,3 +29,11 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+
+#appsTable tbody tr.hover-shadow > td {
+    transition: background-color 0.15s ease-in-out;
+}
+
+#appsTable tbody tr.hover-shadow:hover > td {
+    background-color: #e8f5e9 !important;
+}

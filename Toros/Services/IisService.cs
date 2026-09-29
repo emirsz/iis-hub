@@ -2,11 +2,13 @@
 using System.Xml.Linq;
 using Toros.Helpers;
 using Toros.Models;
+using log4net;
 
 namespace Toros.Services
 {
     public class IisService : IIisService
     {
+        private static readonly ILog _log = LogManager.GetLogger(typeof(IisService));
         public List<IisAppViewModel> GetIisApplications()
         {
             var list = new List<IisAppViewModel>();
@@ -29,7 +31,12 @@ namespace Toros.Services
 
                         string webConfig = Path.Combine(physicalPath, "web.config");
                         string logConfig = Path.Combine(physicalPath, "log4net.config");
+                        string appSettings = Path.Combine(physicalPath, "appsettings.json");
                         string binFolder = Path.Combine(physicalPath, "bin");
+
+                        //Uygulamanın logs klasörünün fiziki varlığını kontrol et
+                        string logsFolder = Path.Combine(physicalPath, "logs");
+                        bool hasLogs = Directory.Exists(logsFolder) || Directory.Exists(Path.Combine(physicalPath, "Logs"));
 
                         list.Add(new IisAppViewModel
                         {
@@ -38,10 +45,14 @@ namespace Toros.Services
                             AppPoolName = app.ApplicationPoolName,
                             PoolState = poolState,
                             PipelineMode = pipelineMode,
+                            PhysicalPath = physicalPath,
+                            HasLogsFolder = hasLogs,
                             HasWebConfig = File.Exists(webConfig),
                             WebConfigPath = webConfig,
                             HasLog4NetConfig = File.Exists(logConfig),
                             Log4NetConfigPath = logConfig,
+                            HasAppSettings = File.Exists(appSettings),
+                            AppSettingsPath = appSettings,
                             HasBinFolder = Directory.Exists(binFolder),
                             BinFolderPath = binFolder
                         });
@@ -62,6 +73,8 @@ namespace Toros.Services
                     if (pool == null) return false;
 
                     pool.Recycle();
+
+                    _log.InfoFormat("State: Recycle User: {0} Pool Name: {1}", Environment.UserName, poolName);
                     return true;
                 }
             }
@@ -80,11 +93,23 @@ namespace Toros.Services
                     var pool = sm.ApplicationPools[poolName];
                     if (pool == null) return false;
 
-                    if (pool.State == ObjectState.Started)
-                        pool.Stop();
-                    else if (pool.State == ObjectState.Stopped)
-                        pool.Start();
+                    string actionState = "";
 
+                    // Havuz durmuşsa veya durduruluyorsa başlatacağız -> Started
+                    // Havuz çalışıyorsa durduracağız -> Stopped
+
+                    if (pool.State == ObjectState.Started || pool.State == ObjectState.Starting)
+                    {
+                        pool.Stop();
+                        actionState = "Stopped";
+                    }
+                    else
+                    {
+                        pool.Start();
+                        actionState = "Started";
+                    }
+
+                    _log.InfoFormat("State: {0} User: {1} Pool Name: {2}", actionState, Environment.UserName, poolName);
                     return true;
                 }
             }

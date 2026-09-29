@@ -68,5 +68,12 @@ namespace Toros.Controllers
             var model = _iisService.GetAppFeatures(siteName, appPath);
             return PartialView("_AppFeaturesModal", model);
         }
+
+        [HttpGet]
+        public IActionResult ViewLogs(string physicalPath, string? fileName = null)
+        {
+            var model = _fileViewerService.GetApplicationLogs(physicalPath, fileName);
+            return PartialView("_LogViewerModal", model);
+        }
     }
 }

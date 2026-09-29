@@ -5,8 +5,10 @@
     var stoppedCount = Model.Applications.Count(x => x.PoolState != "Started");
 }
 
-<!-- CDN: Bootstrap Icons -->
-<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+
+<link rel="stylesheet"
+      href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css"
+      asp-append-version="true" />
 
 <style>
     .pulse-indicator {
@@ -95,9 +97,9 @@
         </div>
     </div>
 
-    <!-- KPI Kartları -->
+    <!-- KPI Kartları (4'lü Düzen) -->
     <div class="row g-2 mb-3">
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-3">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body py-2 px-3 d-flex align-items-center">
                     <div class="p-2 bg-primary-subtle text-primary rounded-3 me-3">
@@ -110,7 +112,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-3">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body py-2 px-3 d-flex align-items-center">
                     <div class="p-2 bg-success-subtle text-success rounded-3 me-3">
@@ -123,7 +125,7 @@
                 </div>
             </div>
         </div>
-        <div class="col-12 col-sm-4">
+        <div class="col-12 col-sm-3">
             <div class="card border-0 shadow-sm rounded-3">
                 <div class="card-body py-2 px-3 d-flex align-items-center">
                     <div class="p-2 bg-danger-subtle text-danger rounded-3 me-3">
@@ -136,12 +138,34 @@
                 </div>
             </div>
         </div>
+        <!-- 4. Kart: Sunucu & Uygulama Logları -->
+        <div class="col-12 col-sm-3">
+            <div class="card border-0 shadow-sm rounded-3 cursor-pointer" 
+                 onclick="openLogsModal()" 
+                 style="cursor: pointer; transition: transform 0.15s ease-in-out;"
+                 onmouseover="this.style.transform='translateY(-2px)'"
+                 onmouseout="this.style.transform='translateY(0)'"
+                 title="Tüm Logları Görüntüle">
+                <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">
+                    <div class="d-flex align-items-center">
+                        <div class="p-2 bg-info-subtle text-info rounded-3 me-3">
+                            <i class="bi bi-journal-code fs-5"></i>
+                        </div>
+                        <div>
+                            <div class="text-muted fw-medium" style="font-size: 0.75rem;">Sistem & Uygulama</div>
+                            <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.05rem;">Log Viewer</h5>
+                        </div>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted small"></i>
+                </div>
+            </div>
+        </div>
     </div>
 
     <!-- Bildirim Rozeti -->
     <div id="alertBox" class="alert d-none shadow-sm py-2" role="alert" style="font-size: 0.85rem;"></div>
 
-    <!-- Tablo Kartı -->
+<!-- Tablo Kartı -->
     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
         <div class="card-header bg-white py-2 border-light d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="input-group input-group-sm" style="max-width: 300px;">
@@ -150,10 +174,13 @@
             </div>
             <span class="text-muted" style="font-size: 0.78rem;">
                 <i class="bi bi-info-circle me-1"></i> 
-                Durum değiştirmek için durum butonuna, yeniden başlatmak için <b>Recycle</b> butonuna, 
+                Start/stop için durum butonuna, yeniden başlatmak için <b>Recycle</b> butonuna, 
                 <span class="badge bg-light text-secondary border fw-normal py-0 px-1 mx-1">
                     <i class="bi bi-gear-fill text-secondary"></i>
-                </span> <b>Pool Advanced Settings</b> açmak için dişli ikonuna tıklayın.
+                </span> <b>Pool Ayarları</b>,
+                <span class="badge bg-light text-primary border fw-normal py-0 px-1 mx-1">
+                    <i class="bi bi-sliders2 text-primary"></i>
+                </span> Http Response Header/Auth özellikleri açmak için ilgili ikona tıklayın.
             </span>
         </div>
 
@@ -168,8 +195,10 @@
                             <th>Durum</th>
                             <th>Eylemler</th>
                             <th class="text-center">Web.Config</th>
+                            <th class="text-center">appsettings</th>
                             <th class="text-center">log4net.config</th>
                             <th class="text-center">bin</th>
+                            <th class="text-center">logs</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -189,14 +218,14 @@
                                         <button type="button" class="btn btn-xs btn-outline-secondary border-0 p-0 text-muted"
                                                 style="font-size: 0.85rem; line-height: 1;"
                                                 onclick="openPoolSettingsModal('@item.AppPoolName')"
-                                                title="Gelişmiş Ayarlar">
+                                                title="Application Pool Advanced Settings">
                                             <i class="bi bi-gear-fill text-secondary"></i>
                                         </button>
                                         <button type="button" class="btn btn-xs btn-outline-primary border-0 p-0 text-primary ms-1"
                                                 style="font-size: 0.85rem; line-height: 1;"
                                                 onclick="openAppFeaturesModal('@item.SiteName', '@item.AppPath')"
-                                                title="HTTP Yanıt Üstbilgileri">
-                                            <i class="bi bi-globe"></i>
+                                                title="Uygulama Özellikleri (Headers, Auth, Log)">
+                                            <i class="bi bi-sliders2"></i>
                                         </button>
                                     </div>
                                 </td>
@@ -250,6 +279,24 @@
                                     }
                                 </td>
                                 <td class="text-center">
+                                    @if (item.HasAppSettings)
+                                    {
+                                        <button class="btn btn-sm btn-light border btn-action text-success py-0 px-2"
+                                                style="font-size: 0.75rem;"
+                                                onclick="openFileModal(
+                                                    '/Home/ViewConfigFile',
+                                                    '@Uri.EscapeDataString(item.AppSettingsPath)',
+                                                    'appsettings.json')"
+                                                title="appsettings.json dosyasını görüntüle">
+                                            <i class="bi bi-filetype-json me-1"></i> appsettings
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
                                     @if (item.HasLog4NetConfig)
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-info py-0 px-2"
@@ -270,6 +317,21 @@
                                                 style="font-size: 0.75rem;"
                                                 onclick="openBinModal('/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
                                             <i class="bi bi-folder-symlink me-1"></i> bin/
+                                        </button>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted">-</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    @if (item.HasLogsFolder)
+                                    {
+                                        <button class="btn btn-sm btn-light border btn-action text-dark py-0 px-2"
+                                                style="font-size: 0.75rem;"
+                                                onclick="openLogsModal('@Uri.EscapeDataString(item.PhysicalPath)')"
+                                                title="Uygulama Log Klasörü">
+                                            <i class="bi bi-file-earmark-text me-1"></i> logs/
                                         </button>
                                     }
                                     else
@@ -330,6 +392,10 @@
                 normalizedName.includes('config')
             ) {
                 return 'xml';
+            }
+
+            if (normalizedName.includes('.json')) {
+                return 'json';
             }
 
             const extension = normalizedName
@@ -564,5 +630,26 @@
             }
         }
 
+        let currentLogPhysicalPath = '';
+
+        async function openLogsModal(encodedPhysicalPath = '', fileName = '') {
+            if (encodedPhysicalPath) {
+                currentLogPhysicalPath = encodedPhysicalPath;
+            } else if (!fileName) {
+                currentLogPhysicalPath = '';
+            }
+
+            showLoadingInModal();
+            try {
+                const pathParam = currentLogPhysicalPath ? `physicalPath=${currentLogPhysicalPath}` : '';
+                const fileParam = fileName ? `&fileName=${encodeURIComponent(fileName)}` : '';
+                const query = pathParam ? `?${pathParam}${fileParam}` : (fileParam ? `?${fileParam.substring(1)}` : '');
+
+                const res = await fetch(`/Home/ViewLogs${query}`);
+                modalContent.innerHTML = await res.text();
+            } catch {
+                modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Log kayıtları yüklenemedi.</div>';
+            }
+        }
     </script>
 }

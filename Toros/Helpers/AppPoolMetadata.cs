@@ -30,10 +30,10 @@ namespace Toros.Helpers
             { "cpu.limit", "Limit (percent)" },
             { "cpu.resetInterval", "Limit Interval (minutes)" },
             { "cpu.action", "Limit Action" },
-            { "smpProcessorAffinityMask2", "Processor Affinity Mask (64-bit)" }, // bazı sürümlerde bu isimle geçer
-            { "processorGroup", "Processor Group" },
-            { "numaNodeAssignment", "NUMA Node Assignment" },
-            { "numaNodeAffinityMode", "NUMA Node Affinity Mode" },
+            { "cpu.smpProcessorAffinityMask2", "Processor Affinity Mask (64-bit)" }, // bazı sürümlerde bu isimle geçer
+            { "cpu.processorGroup", "Processor Group" },
+            { "cpu.numaNodeAssignment", "NUMA Node Assignment" },
+            { "cpu.numaNodeAffinityMode", "NUMA Node Affinity Mode" },
 
             // Recycling
             { "recycling.periodicRestart.time", "Regular Time Interval (minutes)" },
@@ -42,7 +42,7 @@ namespace Toros.Helpers
             { "recycling.periodicRestart.privateMemory", "Private Memory Limit (KB)" },
             { "recycling.periodicRestart.memory", "Virtual Memory Limit (KB)" },
             { "recycling.disallowRotationOnConfigChange", "Disable Recycling for Configuration Changes" },
-            { "logEventOnRecycle", "Generate Recycle Event Log Entry" },
+            { "recycling.logEventOnRecycle", "Generate Recycle Event Log Entry" },
 
             // Rapid-Fail Protection
             { "failure.loadBalancerCapabilities", "\"Service Unavailable\" Response Type" },
@@ -63,12 +63,12 @@ namespace Toros.Helpers
             { "processModel.loadUserProfile", "Load User Profile" },
             { "processModel.pingInterval", "Ping Period (seconds)" },
             { "processModel.pingingEnabled", "Ping Enabled" },
-            { "userName", "User Name" },
-            { "requestQueueDelegatorIdentity", "Request Queue Delegator Identity" },
-            { "setProfileEnvironment", "Set Profile Environment" },
-            { "logonType", "Logon Type" },
-            { "manualGroupMembership", "Manual Group Membership" },
-            { "logEventOnProcessModel", "Generate Process Model Event Log Entry" },
+            { "processModel.userName", "User Name" },
+            { "processModel.requestQueueDelegatorIdentity", "Request Queue Delegator Identity" },
+            { "processModel.setProfileEnvironment", "Set Profile Environment" },
+            { "processModel.logonType", "Logon Type" },
+            { "processModel.manualGroupMembership", "Manual Group Membership" },
+            { "processModel.logEventOnProcessModel", "Generate Process Model Event Log Entry" },
 
             // Process Orphaning
             { "failure.orphanActionExe", "Executable" },
@@ -126,7 +126,7 @@ namespace Toros.Helpers
                         case "4": return "ApplicationPoolIdentity";
                         default: return valStr;
                     }
-
+                    
                 case "failure.loadbalancercapabilities":
                     return valStr == "2" ? "HttpLevel" : (valStr == "1" ? "TcpLevel" : valStr);
 
@@ -151,6 +151,16 @@ namespace Toros.Helpers
                     {
                         case "0": return "LogonBatch";
                         case "1": return "LogonInteractive";
+                        default: return valStr;
+                    }
+
+                case "state":
+                    switch (valStr)
+                    {
+                        case "1": return "Started";
+                        case "2": return "Starting";
+                        case "3": return "Stopped";
+                        case "4": return "Stopping";
                         default: return valStr;
                     }
             }

@@ -251,31 +251,31 @@ namespace Toros.Services
                     var authDefinitions = new[]
             {
                 new {
-                    Name = "Anonim Kimlik Doğrulaması",
+                    Name = "Anonymous Authentication",
                     Section = "system.webServer/security/authentication/anonymousAuthentication",
                     Attribute = "enabled",
                     ResponseType = "-",
                     IsSpecialMode = false
                 },
                 new {
-                    Name = "ASP.NET Kimliğe Bürünme",
+                    Name = "ASP.NET Impersonation",
                     Section = "system.web/identity",
                     Attribute = "impersonate",
                     ResponseType = "-",
                     IsSpecialMode = false
                 },
                 new {
-                    Name = "Forms Kimlik Doğrulaması",
+                    Name = "Forms Authentication",
                     Section = "system.web/authentication",
                     Attribute = "mode",
-                    ResponseType = "HTTP 302 Oturum Açma/Yönlendirme",
+                    ResponseType = "HTTP 302 Redirect",
                     IsSpecialMode = true
                 },
                 new {
-                    Name = "Windows Kimlik Doğrulaması",
+                    Name = "Windows Authentication",
                     Section = "system.webServer/security/authentication/windowsAuthentication",
                     Attribute = "enabled",
-                    ResponseType = "HTTP 401 Sınaması",
+                    ResponseType = "HTTP 401 Challenge",
                     IsSpecialMode = false
                 }
             };

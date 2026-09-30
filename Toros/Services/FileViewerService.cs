@@ -168,7 +168,10 @@ namespace Toros.Services
                             lines.Add(line);
                     }
 
-                    model.LogLines = lines.TakeLast(100).ToList();
+                    model.LogLines = lines
+                        .TakeLast(100)
+                        .Reverse()
+                        .ToList();
                 }
             }
             catch (Exception ex)
@@ -178,78 +181,5 @@ namespace Toros.Services
 
             return model;
         }
-        //public LogViewerViewModel GetApplicationLogs(string physicalPath, string? selectedFile = null)
-        //{
-        //    var model = new LogViewerViewModel();
-
-        //    if (string.IsNullOrWhiteSpace(physicalPath) || !Directory.Exists(physicalPath))
-        //    {
-        //        model.ErrorMessage = "Uygulama fiziksel dizini bulunamadı.";
-        //        return model;
-        //    }
-
-        //    // Uygulamanın kök dizinindeki logs klasörü (örn: C:\inetpub\wwwroot\AppPool\logs)
-        //    string targetDir = Path.Combine(physicalPath, "logs");
-        //    if (!Directory.Exists(targetDir))
-        //    {
-        //        // Küçük/büyük harf veya alternatif isimlendirmeler için
-        //        targetDir = Path.Combine(physicalPath, "Logs");
-        //    }
-        //    if (!Directory.Exists(targetDir))
-        //    {
-        //        model.DirectoryPath = Path.Combine(physicalPath, "logs");
-        //        model.ErrorMessage = "Bu uygulamaya ait bir 'logs' klasörü bulunamadı.";
-        //        return model;
-        //    }
-
-        //    model.DirectoryPath = targetDir;
-
-        //    try
-        //    {
-        //        var dirInfo = new DirectoryInfo(targetDir);
-        //        var files = dirInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly)
-        //                           .Where(f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase) ||
-        //                                       f.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase))
-        //                           .OrderByDescending(f => f.LastWriteTime)
-        //                           .Select(f => new LogFileInfo
-        //                           {
-        //                               FileName = f.Name,
-        //                               FullPath = f.FullName,
-        //                               FileSizeBytes = f.Length,
-        //                               LastModified = f.LastWriteTime
-        //                           }).ToList();
-
-        //        model.Files = files;
-
-        //        var activeFile = string.IsNullOrEmpty(selectedFile)
-        //            ? files.FirstOrDefault()
-        //            : files.FirstOrDefault(f => f.FileName.Equals(selectedFile, StringComparison.OrdinalIgnoreCase));
-
-        //        if (activeFile != null && File.Exists(activeFile.FullPath))
-        //        {
-        //            model.SelectedFileName = activeFile.FileName;
-        //            model.SelectedFilePath = activeFile.FullPath;
-
-        //            using var fs = new FileStream(activeFile.FullPath, FileMode.Open, FileAccess.Read, FileShare.ReadWrite);
-        //            using var reader = new StreamReader(fs);
-
-        //            var lines = new List<string>();
-        //            while (!reader.EndOfStream)
-        //            {
-        //                var line = reader.ReadLine();
-        //                if (!string.IsNullOrWhiteSpace(line))
-        //                    lines.Add(line);
-        //            }
-
-        //            model.LogLines = lines.TakeLast(100).ToList();
-        //        }
-        //    }
-        //    catch (Exception ex)
-        //    {
-        //        model.ErrorMessage = $"Log dosyaları okunurken hata: {ex.Message}";
-        //    }
-
-        //    return model;
-        //}
     }
 }

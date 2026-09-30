@@ -7,64 +7,83 @@ namespace Toros.Helpers
     {
         public static readonly Dictionary<string, string> DisplayNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            // (Genel)
-            { "managedRuntimeVersion", ".NET CLR Sürümü" },
-            { "enable32BitAppOnWin64", "32-Bit Uygulamaları Etkinleştir" },
-            { "name", "Adı" },
-            { "startMode", "Başlangıç Modu" },
-            { "queueLength", "Sıra Uzunluğu" },
-            { "managedPipelineMode", "Yönetilen Ardışık Düzen Modu" },
-            { "autoStart", "Otomatik Başlat" },
+            // (General)
+            { "managedRuntimeVersion", ".NET CLR Version" },
+            { "enable32BitAppOnWin64", "Enable 32-Bit Applications" },
+            { "name", "Name" },
+            { "startMode", "Start Mode" },
+            { "queueLength", "Queue Length" },
+            { "managedPipelineMode", "Managed Pipeline Mode" },
+            { "autoStart", "Start Automatically" },
+            { "enableEmulationOnWinArm64", "Enable Emulation on ARM64" },
+            { "managedRuntimeLoader", "Managed Runtime Loader" },
+            { "enableConfigurationOverride", "Enable Configuration Override" },
+            { "clrConfigFile", "CLR Config File" },
+            { "passAnonymousToken", "Pass Anonymous Token" },
+            { "state", "State" },
+            { "applicationPoolSid", "Application Pool SID" },
 
             // CPU
-            { "cpu.smpProcessorAffinityMask", "İşlemci Benzeşim Maskesi" },
-            { "cpu.smpProcessorAffinityMask64", "İşlemci Benzeşim Maskesi (64-bit)" },
-            { "cpu.smpAffinitized", "İşlemci Benzeşimi Etkin" },
-            { "cpu.limit", "Sınır (yüzde)" },
-            { "cpu.resetInterval", "Sınır Aralığı (dakika)" },
-            { "cpu.action", "Sınırlama Eylemi" },
+            { "cpu.smpProcessorAffinityMask", "Processor Affinity Mask" },
+            { "cpu.smpProcessorAffinityMask64", "Processor Affinity Mask (64-bit)" },
+            { "cpu.smpAffinitized", "Processor Affinity Enabled" },
+            { "cpu.limit", "Limit (percent)" },
+            { "cpu.resetInterval", "Limit Interval (minutes)" },
+            { "cpu.action", "Limit Action" },
+            { "smpProcessorAffinityMask2", "Processor Affinity Mask (64-bit)" }, // bazı sürümlerde bu isimle geçer
+            { "processorGroup", "Processor Group" },
+            { "numaNodeAssignment", "NUMA Node Assignment" },
+            { "numaNodeAffinityMode", "NUMA Node Affinity Mode" },
 
-            // Geri Dönüştürme
-            { "recycling.periodicRestart.time", "Düzenli Zaman Aralığı (dakika)" },
-            { "recycling.periodicRestart.requests", "İstek Sınırı" },
-            { "recycling.disallowOverlappingRotation", "Örtüşen Geri Dönüşümü Devre Dışı Bırak" },
-            { "recycling.periodicRestart.privateMemory", "Özel Bellek Sınırı (KB)" },
-            { "recycling.periodicRestart.memory", "Sanal Bellek Sınırı (KB)" },
-            { "recycling.disallowRotationOnConfigChange", "Yapılandırma Değişikliklerinde Geri Dönüştür" },
+            // Recycling
+            { "recycling.periodicRestart.time", "Regular Time Interval (minutes)" },
+            { "recycling.periodicRestart.requests", "Request Limit" },
+            { "recycling.disallowOverlappingRotation", "Disable Overlapped Recycle" },
+            { "recycling.periodicRestart.privateMemory", "Private Memory Limit (KB)" },
+            { "recycling.periodicRestart.memory", "Virtual Memory Limit (KB)" },
+            { "recycling.disallowRotationOnConfigChange", "Disable Recycling for Configuration Changes" },
+            { "logEventOnRecycle", "Generate Recycle Event Log Entry" },
 
-            // Hızlı Çökme Koruması
-            { "failure.loadBalancerCapabilities", "\"Hizmet Kullanılamıyor\" Yanıt Türü" },
-            { "failure.rapidFailProtectionMaxCrashes", "En Fazla Hata Sayısı" },
-            { "failure.rapidFailProtection", "Etkin" },
-            { "failure.rapidFailProtectionInterval", "Hata Aralığı (dakika)" },
-            { "failure.autoShutdownExe", "Kapatma Çalıştırılabiliri" },
-            { "failure.autoShutdownParams", "Kapatma Çalıştırılabiliri Parametreleri" },
+            // Rapid-Fail Protection
+            { "failure.loadBalancerCapabilities", "\"Service Unavailable\" Response Type" },
+            { "failure.rapidFailProtectionMaxCrashes", "Maximum Failures" },
+            { "failure.rapidFailProtection", "Enabled" },
+            { "failure.rapidFailProtectionInterval", "Failure Interval (minutes)" },
+            { "failure.autoShutdownExe", "Shutdown Executable" },
+            { "failure.autoShutdownParams", "Shutdown Executable Parameters" },
 
-            // İşlem Modeli
-            { "processModel.startupTimeLimit", "Başlama Süresi Sınırı (saniye)" },
-            { "processModel.idleTimeoutAction", "Boşta Kalma Zaman Aşımı Eylemi" },
-            { "processModel.idleTimeout", "Boşta Zaman Aşımı (dakika)" },
-            { "processModel.maxProcesses", "En Fazla Çalışan İşlem Sayısı" },
-            { "processModel.pingResponseTime", "En Uzun Ping Yanıt Süresi (saniye)" },
-            { "processModel.shutdownTimeLimit", "Kapanma Süresi Sınırı (saniye)" },
-            { "processModel.identityType", "Kimlik" },
-            { "processModel.loadUserProfile", "Kullanıcı Profilini Yükle" },
-            { "processModel.pingInterval", "Ping Dönemi (saniye)" },
-            { "processModel.pingingEnabled", "Ping Etkin" },
+            // Process Model
+            { "processModel.startupTimeLimit", "Startup Time Limit (seconds)" },
+            { "processModel.idleTimeoutAction", "Idle Time-out Action" },
+            { "processModel.idleTimeout", "Idle Time-out (minutes)" },
+            { "processModel.maxProcesses", "Maximum Worker Processes" },
+            { "processModel.pingResponseTime", "Ping Maximum Response Time (seconds)" },
+            { "processModel.shutdownTimeLimit", "Shutdown Time Limit (seconds)" },
+            { "processModel.identityType", "Identity" },
+            { "processModel.loadUserProfile", "Load User Profile" },
+            { "processModel.pingInterval", "Ping Period (seconds)" },
+            { "processModel.pingingEnabled", "Ping Enabled" },
+            { "userName", "User Name" },
+            { "requestQueueDelegatorIdentity", "Request Queue Delegator Identity" },
+            { "setProfileEnvironment", "Set Profile Environment" },
+            { "logonType", "Logon Type" },
+            { "manualGroupMembership", "Manual Group Membership" },
+            { "logEventOnProcessModel", "Generate Process Model Event Log Entry" },
 
-            // İşlem Tek Bırakma
-            { "failure.orphanActionExe", "Çalıştırılabilir" },
-            { "failure.orphanActionParams", "Çalıştırılabilir Parametreleri" },
-            { "failure.orphanWorkerProcess", "Etkin" }
+            // Process Orphaning
+            { "failure.orphanActionExe", "Executable" },
+            { "failure.orphanActionParams", "Executable Parameters" },
+            { "failure.orphanWorkerProcess", "Enabled" }
         };
 
         public static readonly Dictionary<string, string> CategoryNames = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase)
         {
-            { "general", "(Genel)" },
+            { "general", "(General)" },
             { "cpu", "CPU" },
-            { "recycling", "Geri Dönüştürme" },
-            { "failure", "Hızlı Çökme Koruması" },
-            { "processmodel", "İşlem Modeli" }
+            { "recycling", "Recycling" },
+            { "failure", "Rapid-Fail Protection" },
+            { "processmodel", "Process Model" },
+            { "orphan", "Process Orphaning" }
         };
 
         public static object FormatValue(string fullKey, object? rawVal)
@@ -112,10 +131,28 @@ namespace Toros.Helpers
                     return valStr == "2" ? "HttpLevel" : (valStr == "1" ? "TcpLevel" : valStr);
 
                 case "managedruntimeversion":
-                    return string.IsNullOrEmpty(valStr) ? "Yönetilen Kod Yok" : valStr;
+                    return string.IsNullOrEmpty(valStr) ? "No Managed Code" : valStr;
 
                 case "recycling.disallowrotationonconfigchange":
                     return valStr.Equals("True", StringComparison.OrdinalIgnoreCase) ? "False" : "True";
+
+                case "cpu.action":
+                    switch (valStr)
+                    {
+                        case "0": return "NoAction";
+                        case "1": return "KillW3wp";
+                        case "2": return "Throttle";
+                        case "3": return "ThrottleUnderLoad";
+                        default: return valStr;
+                    }
+
+                case "processmodel.logontype":
+                    switch (valStr)
+                    {
+                        case "0": return "LogonBatch";
+                        case "1": return "LogonInteractive";
+                        default: return valStr;
+                    }
             }
 
             return rawVal;

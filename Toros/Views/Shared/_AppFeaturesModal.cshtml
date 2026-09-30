@@ -14,14 +14,14 @@
         <button class="nav-link active py-1 px-3 fw-medium text-dark" style="font-size: 0.75rem;"
                 id="headers-tab" data-bs-toggle="tab" data-bs-target="#headersTabPane"
                 type="button" role="tab">
-            <i class="bi bi-globe me-1 text-primary"></i> HTTP Yanıt Üstbilgileri
+            <i class="bi bi-globe me-1 text-primary"></i> HTTP Response Headers
         </button>
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link py-1 px-3 fw-medium text-dark" style="font-size: 0.75rem;"
                 id="auth-tab" data-bs-toggle="tab" data-bs-target="#authTabPane"
                 type="button" role="tab">
-            <i class="bi bi-shield-lock me-1 text-success"></i> Kimlik Doğrulama
+            <i class="bi bi-shield-lock me-1 text-success"></i> Authentication
         </button>
     </li>
 </ul>
@@ -42,9 +42,9 @@
                 <table class="table table-sm table-bordered table-hover mb-0" style="font-size: 0.75rem;">
                     <thead class="table-secondary sticky-top">
                         <tr>
-                            <th style="width: 35%;" class="ps-3 py-1">Adı</th>
-                            <th style="width: 40%;" class="ps-2 py-1">Değer</th>
-                            <th style="width: 25%;" class="ps-2 py-1">Girdi Türü</th>
+                            <th style="width: 35%;" class="ps-3 py-1">Name</th>
+                            <th style="width: 40%;" class="ps-2 py-1">Value</th>
+                            <th style="width: 25%;" class="ps-2 py-1">Entry Type</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -60,11 +60,11 @@
                                 <td class="ps-2 py-1">
                                     @if (header.EntryType == "Yerel")
                                     {
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace" style="font-size: 0.68rem;">Yerel</span>
+                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle font-monospace" style="font-size: 0.68rem;">Local</span>
                                     }
                                     else
                                     {
-                                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;">Devralınmış</span>
+                                        <span class="badge bg-light text-muted border font-monospace" style="font-size: 0.68rem;">Inherited</span>
                                     }
                                 </td>
                             </tr>
@@ -87,9 +87,9 @@
                 <table class="table table-sm table-bordered table-hover mb-0" style="font-size: 0.75rem;">
                     <thead class="table-secondary sticky-top">
                         <tr>
-                            <th style="width: 40%;" class="ps-3 py-1">Adı</th>
-                            <th style="width: 25%;" class="ps-2 py-1">Durum</th>
-                            <th style="width: 35%;" class="ps-2 py-1">Yanıt Türü</th>
+                            <th style="width: 40%;" class="ps-3 py-1">Name</th>
+                            <th style="width: 25%;" class="ps-2 py-1">Status</th>
+                            <th style="width: 35%;" class="ps-2 py-1">Response Type</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -103,13 +103,13 @@
                                     @if (auth.isEnabled)
                                     {
                                         <span class="badge bg-success-subtle text-success border border-success-subtle font-monospace" style="font-size: 0.68rem;">
-                                            <i class="bi bi-check-circle me-1"></i>Etkin
+                                            <i class="bi bi-check-circle me-1"></i>Enabled
                                         </span>
                                     }
                                     else
                                     {
                                         <span class="badge bg-secondary-subtle text-secondary border font-monospace" style="font-size: 0.68rem;">
-                                            Devre Dışı
+                                            Disabled
                                         </span>
                                     }
                                 </td>

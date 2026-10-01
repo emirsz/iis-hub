@@ -22,7 +22,7 @@ XmlConfigurator.Configure(logRepository, new FileInfo(Path.Combine(AppContext.Ba
 // Açılış logunu bas
 ILog startupLog = LogManager.GetLogger(typeof(Program));
 startupLog.Info("Toros is now online. It's show time!");
-
+app.UsePathBase("/Toros");
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {

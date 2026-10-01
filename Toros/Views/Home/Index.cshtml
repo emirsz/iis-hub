@@ -4,7 +4,9 @@
     var runningCount = Model.Applications.Count(x => x.PoolState == "Started");
     var stoppedCount = Model.Applications.Count(x => x.PoolState != "Started");
 }
-
+<script type="text/javascript">
+    var virtualPath = "/Toros"; 
+</script>
 
 <link rel="stylesheet"
       href="~/lib/bootstrap-icons/font/bootstrap-icons.min.css"
@@ -276,7 +278,7 @@
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-primary py-0 px-2"
                                                 style="font-size: 0.75rem;"
-                                                onclick="openFileModal('/Home/ViewConfigFile', '@Uri.EscapeDataString(item.WebConfigPath)', 'Web.config')">
+                                                onclick="openFileModal(virtualPath + '/Home/ViewConfigFile', '@Uri.EscapeDataString(item.WebConfigPath)', 'Web.config')">
                                             <i class="bi bi-file-earmark-code me-1"></i> web.config
                                         </button>
                                     }
@@ -290,8 +292,7 @@
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-success py-0 px-2"
                                                 style="font-size: 0.75rem;"
-                                                onclick="openFileModal(
-                                                    '/Home/ViewConfigFile',
+                                                onclick="openFileModal(virtualPath + '/Home/ViewConfigFile',
                                                     '@Uri.EscapeDataString(item.AppSettingsPath)',
                                                     'appsettings.json')"
                                                 title="appsettings.json dosyasını görüntüle">
@@ -308,7 +309,7 @@
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-info py-0 px-2"
                                                 style="font-size: 0.75rem;"
-                                                onclick="openFileModal('/Home/ViewConfigFile', '@Uri.EscapeDataString(item.Log4NetConfigPath)', 'log4net.config')">
+                                                onclick="openFileModal(virtualPath + '/Home/ViewConfigFile', '@Uri.EscapeDataString(item.Log4NetConfigPath)', 'log4net.config')">
                                             <i class="bi bi-file-earmark-text me-1"></i> log4net
                                         </button>
                                     }
@@ -322,7 +323,7 @@
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-secondary py-0 px-2"
                                                 style="font-size: 0.75rem;"
-                                                onclick="openBinModal('/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
+                                                onclick="openBinModal(virtualPath + '/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
                                             <i class="bi bi-folder-symlink me-1"></i> bin/
                                         </button>
                                     }
@@ -368,7 +369,7 @@
     <script>
         require.config({
             paths: {
-                vs: '/monaco/min/vs'
+                vs: virtualPath + '/monaco/min/vs'
             }
         });
 
@@ -378,11 +379,33 @@
         function loadMonaco() {
             if (!monacoLoadTask) {
                 monacoLoadTask = new Promise((resolve, reject) => {
-                    require(
-                        ['vs/editor/editor.main'],
-                        () => resolve(window.monaco),
-                        reject
-                    );
+                    // 1. Monaco zaten window üzerinde tanımlıysa direkt dön
+                    if (window.monaco) {
+                        resolve(window.monaco);
+                        return;
+                    }
+
+                    // 2. Monaco'nun RequireJS config'ine base path'i verin
+                    // Not: virtualPath sonunda slash yoksa ekleyin
+                    const basePath = (virtualPath || '').replace(/\/$/, '') + '/monaco/min/vs';
+
+                    window.require.config({
+                        paths: {
+                            'vs': basePath
+                        }
+                    });
+
+                    // 3. Modülü 'vs/editor/editor.main' alias'ı ile yükleyin
+                    window.require(['vs/editor/editor.main'], function() {
+                        if (window.monaco) {
+                            resolve(window.monaco);
+                        } else {
+                            reject(new Error("Monaco yüklendi ancak window.monaco bulunamadı."));
+                        }
+                    }, function(error) {
+                        console.error("Monaco yüklenirken hata oluştu:", error);
+                        reject(error);
+                    });
                 });
             }
 
@@ -521,7 +544,7 @@
             btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" style="width: 0.8rem; height: 0.8rem;"></span> Yenileniyor...`;
 
             try {
-                const res = await fetch('/Home/RecycleAppPool', {
+                const res = await fetch(virtualPath +'/Home/RecycleAppPool', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(appPoolName)
@@ -542,7 +565,7 @@
             btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" style="width: 0.8rem; height: 0.8rem;"></span> Bekleyin...`;
 
             try {
-                const res = await fetch('/Home/ToggleAppPoolState', {
+                const res = await fetch(virtualPath + '/Home/ToggleAppPoolState', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(appPoolName)
@@ -620,7 +643,7 @@
         async function openPoolSettingsModal(poolName) {
             showLoadingInModal();
             try {
-                const res = await fetch(`/Home/ViewPoolSettings?poolName=${encodeURIComponent(poolName)}`);
+                const res = await fetch(`${virtualPath}/Home/ViewPoolSettings?poolName=${encodeURIComponent(poolName)}`);
                 modalContent.innerHTML = await res.text();
             } catch {
                 modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Ayarlar yüklenemedi.</div>';
@@ -630,7 +653,7 @@
         async function openAppFeaturesModal(siteName, appPath) {
             showLoadingInModal();
             try {
-                const res = await fetch(`/Home/ViewAppFeatures?siteName=${encodeURIComponent(siteName)}&appPath=${encodeURIComponent(appPath)}`);
+                const res = await fetch(`${virtualPath}/Home/ViewAppFeatures?siteName=${encodeURIComponent(siteName)}&appPath=${encodeURIComponent(appPath)}`);
                 modalContent.innerHTML = await res.text();
             } catch {
                 modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Özellikler yüklenemedi.</div>';
@@ -652,7 +675,7 @@
                 const fileParam = fileName ? `&fileName=${encodeURIComponent(fileName)}` : '';
                 const query = pathParam ? `?${pathParam}${fileParam}` : (fileParam ? `?${fileParam.substring(1)}` : '');
 
-                const res = await fetch(`/Home/ViewLogs${query}`);
+                const res = await fetch(`${virtualPath}/Home/ViewLogs${query}`);
                 modalContent.innerHTML = await res.text();
             } catch {
                 modalContent.innerHTML = '<div class="modal-body text-danger p-3 small">Log kayıtları yüklenemedi.</div>';

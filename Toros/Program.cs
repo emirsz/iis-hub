@@ -16,7 +16,9 @@ var app = builder.Build();
 GlobalContext.Properties["log4net:HostName"] = Environment.MachineName;
 
 // log4net.config dosyasını oku ve yapılandır
-var logRepository = LogManager.GetRepository(Assembly.GetEntryAssembly());
+var entryAssembly = Assembly.GetEntryAssembly() ?? typeof(Program).Assembly;
+//var logRepository = LogManager.GetRepository(Assembly.GetEntryAssembly());
+var logRepository = LogManager.GetRepository(entryAssembly);
 XmlConfigurator.Configure(logRepository, new FileInfo(Path.Combine(AppContext.BaseDirectory, "log4net.config")));
 
 // Açılış logunu bas
@@ -32,16 +34,34 @@ if (!app.Environment.IsDevelopment())
 }
 
 app.UseHttpsRedirection();
+
+#if NET8_0
+app.UseStaticFiles();
+#endif
+
 app.UseRouting();
 
 app.UseAuthorization();
 
+//app.MapStaticAssets();
+
+//app.MapControllerRoute(
+//    name: "default",
+//    pattern: "{controller=Home}/{action=Index}/{id?}")
+//    .WithStaticAssets();
+
+#if NET8_0
+app.MapControllerRoute(
+    name: "default",
+    pattern: "{controller=Home}/{action=Index}/{id?}");
+#else
 app.MapStaticAssets();
 
 app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Home}/{action=Index}/{id?}")
     .WithStaticAssets();
+#endif
 
 
 app.Run();

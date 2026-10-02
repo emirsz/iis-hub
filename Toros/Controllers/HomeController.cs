@@ -20,7 +20,7 @@ namespace Toros.Controllers
             var model = new DashboardViewModel
             {
                 MachineName = Environment.MachineName,
-                HostName = Request.Host.Value,
+                HostName = Request.Host.Value ?? string.Empty,
                 Applications = _iisService.GetIisApplications()
             };
             return View(model);

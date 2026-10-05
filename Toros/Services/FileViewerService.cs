@@ -3,6 +3,7 @@ using System;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using System.Xml.Linq;
 
 namespace Toros.Services
 {
@@ -78,50 +79,38 @@ namespace Toros.Services
 
             string targetDir;
 
-            // 1. Parametre boş geldiyse (üstteki Log Viewer kartından tıklandıysa) log4net'in yolunu aç:
             if (string.IsNullOrWhiteSpace(physicalPath))
             {
                 targetDir = @"C:\logs\Toros";
             }
             else
             {
-                // Tablodaki satırdan tıklandıysa uygulamanın fiziksel dizinindeki logs klasörünü hedefle:
                 if (!Directory.Exists(physicalPath))
                 {
                     model.ErrorMessage = "Uygulama fiziksel dizini bulunamadı.";
                     return model;
                 }
 
-                string appLogs = Path.Combine(physicalPath, "logs");
-                if (!Directory.Exists(appLogs))
+                // log4net.config içindeki file value okunur
+                targetDir = ResolveLogDirectoryFromLog4NetConfig(physicalPath)
+                            ?? Path.Combine(physicalPath, "logs");
+
+                if (!Directory.Exists(targetDir))
                 {
-                    appLogs = Path.Combine(physicalPath, "Logs");
+                    var upperCaseLogs = Path.Combine(physicalPath, "Logs");
+
+                    if (Directory.Exists(upperCaseLogs))
+                        targetDir = upperCaseLogs;
                 }
 
-                if (!Directory.Exists(appLogs))
-                {
-                    model.DirectoryPath = Path.Combine(physicalPath, "logs");
-                    model.ErrorMessage = "Bu uygulamaya ait bir 'logs' klasörü bulunamadı.";
-                    return model;
-                }
-
-                targetDir = appLogs;
-            }
-
-            if (!Directory.Exists(targetDir))
-            {
-                try
-                {
-                    Directory.CreateDirectory(targetDir);
-                }
-                catch
+                if (!Directory.Exists(targetDir))
                 {
                     model.DirectoryPath = targetDir;
-                    model.ErrorMessage = "Hedef log dizini bulunamadı veya oluşturulamadı.";
+                    model.ErrorMessage =
+                        "log4net.config içinde geçerli bir log dosyası yolu bulunamadı.";
                     return model;
                 }
             }
-
             model.DirectoryPath = targetDir;
 
             try
@@ -130,7 +119,7 @@ namespace Toros.Services
                 var files = dirInfo.GetFiles("*.*", SearchOption.TopDirectoryOnly)
                                    .Where(f => f.Extension.Equals(".log", StringComparison.OrdinalIgnoreCase) ||
                                                f.Extension.Equals(".txt", StringComparison.OrdinalIgnoreCase) ||
-                                               f.Name.Contains(".log")) // log4net rolling dosyaları için (örn: Toros.log20260929)
+                                               f.Name.Contains(".log", StringComparison.OrdinalIgnoreCase))
                                    .OrderByDescending(f => f.LastWriteTime)
                                    .Select(f => new LogFileInfo
                                    {
@@ -181,5 +170,64 @@ namespace Toros.Services
 
             return model;
         }
+
+        public static string? ResolveLogDirectoryFromLog4NetConfig(string physicalPath)
+        {
+            var configPath = Path.Combine(physicalPath, "log4net.config");
+
+            if (!File.Exists(configPath))
+                return null;
+
+            try
+            {
+                var document = XDocument.Load(configPath);
+
+                // <file value="logs/application.log" />
+                var fileValue = document
+            .Descendants()
+            .FirstOrDefault(x =>
+                x.Name.LocalName.Equals("file", StringComparison.OrdinalIgnoreCase))
+            ?.Attribute("value")
+            ?.Value;
+
+                // <param name="File" value="logs/application.log" />
+                if (string.IsNullOrWhiteSpace(fileValue))
+                {
+                    fileValue = document
+                        .Descendants()
+                        .Where(x => x.Name.LocalName.Equals("param", StringComparison.OrdinalIgnoreCase))
+                        .FirstOrDefault(x =>
+                            string.Equals(
+                                x.Attribute("name")?.Value,
+                                "File",
+                                StringComparison.OrdinalIgnoreCase))
+                        ?.Attribute("value")
+                        ?.Value;
+                }
+
+                if (string.IsNullOrWhiteSpace(fileValue))
+                    return null;
+
+                fileValue = Environment.ExpandEnvironmentVariables(fileValue.Trim());
+
+                fileValue = fileValue.Replace(
+                    "${basedir}",
+                    physicalPath,
+                    StringComparison.OrdinalIgnoreCase);
+
+                if (Path.IsPathRooted(fileValue))
+                    return Path.GetDirectoryName(fileValue);
+                
+                var fullLogPath = Path.GetFullPath(
+                    Path.Combine(physicalPath, fileValue));
+
+                return Path.GetDirectoryName(fullLogPath);
+            }
+            catch
+            {
+                return null;
+            }
+        }
+
     }
 }

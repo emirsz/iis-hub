@@ -34,9 +34,44 @@ namespace Toros.Services
                         string appSettings = Path.Combine(physicalPath, "appsettings.json");
                         string binFolder = Path.Combine(physicalPath, "bin");
 
-                        //Uygulamanın logs klasörünün fiziki varlığını kontrol et
-                        string logsFolder = Path.Combine(physicalPath, "logs");
-                        bool hasLogs = Directory.Exists(logsFolder) || Directory.Exists(Path.Combine(physicalPath, "Logs"));
+                        // Hedef log klasörünü belirle: önce log4net.config'e bak, yoksa fiziksel logs/Logs klasörüne bak
+                        string? targetLogDir = FileViewerService.ResolveLogDirectoryFromLog4NetConfig(physicalPath);
+
+                        if (string.IsNullOrWhiteSpace(targetLogDir) || !Directory.Exists(targetLogDir))
+                        {
+                            string logsPath = Path.Combine(physicalPath, "logs");
+                            string upperLogsPath = Path.Combine(physicalPath, "Logs");
+
+                            if (Directory.Exists(logsPath))
+                            {
+                                targetLogDir = logsPath;
+                            }
+                            else if (Directory.Exists(upperLogsPath))
+                            {
+                                targetLogDir = upperLogsPath;
+                            }
+                        }
+
+                        bool hasLogs = false;
+                        if (!string.IsNullOrWhiteSpace(targetLogDir) && Directory.Exists(targetLogDir))
+                        {
+                            try
+                            {
+                                hasLogs = Directory.EnumerateFiles(targetLogDir, "*.*", SearchOption.TopDirectoryOnly)
+                                    .Any(file =>
+                                    {
+                                        var ext = Path.GetExtension(file);
+                                        var fileName = Path.GetFileName(file);
+                                        return ext.Equals(".log", StringComparison.OrdinalIgnoreCase) ||
+                                               ext.Equals(".txt", StringComparison.OrdinalIgnoreCase) ||
+                                               fileName.Contains(".log", StringComparison.OrdinalIgnoreCase);
+                                    });
+                            }
+                            catch
+                            {
+                                hasLogs = false;
+                            }
+                        }
 
                         list.Add(new IisAppViewModel
                         {

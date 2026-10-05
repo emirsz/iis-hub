@@ -239,8 +239,19 @@
                         <!-- Sırrı burası: Satıra align-middle ekleyerek içindeki tüm th'leri kesin olarak ortalıyoruz -->
                         <tr class="align-middle">
                             <th class="ps-3">Site & Path</th>
-                            <th class="ps-3">Application Pool</th>
-                            <th class="text-center">Site Özellikleri</th>
+                            @* <th class="ps-3">Application Pool</th> *@
+                            <th class="ps-3">
+                                <div class="d-flex flex-column">
+                                    <span>APPLICATION POOL</span>
+                                    <span class="text-muted small text-capitalize opacity-50">Pool Advenced Settings</span>
+                                </div>
+                            </th>
+                            <th class="text-center">
+                                <div class="d-flex flex-column">
+                                    <span>Site Özellikleri</span>
+                                    <span class="text-muted small text-capitalize opacity-50">HTTP / AUTH</span>
+                                </div>
+                            </th>
                             <th class="text-center">Durum</th>
                             <th class="text-center">Eylemler</th>
 
@@ -291,7 +302,7 @@
                                                     onclick="if (!window.getSelection().toString().trim()) { openPoolSettingsModal('@item.AppPoolName'); }"
                                                     title="Application Pool Advanced Settings">
                                                 <span>@item.AppPoolName</span>
-                                                <i class="bi bi-gear-fill ms-1"></i>
+                                                <i class="bi bi-gear-fill ms-1" style="color: dodgerblue;"></i>
                                             </button>
 
                                             @if (item.PipelineMode == "Integrated")
@@ -406,35 +417,7 @@
                                         <span class="text-muted">-</span>
                                     }
                                 </td>
-@*                                 <td class="text-center">
-                                    @if (item.HasBinFolder)
-                                    {
-                                        <button class="btn btn-sm btn-light border btn-action text-secondary py-0 px-2"
-                                                style="font-size: 0.75rem;"
-                                                onclick="openBinModal(virtualPath + '/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
-                                            <i class="bi bi-folder-symlink me-1"></i> bin/
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td class="text-center">
-                                    @if (item.HasLogsFolder)
-                                    {
-                                        <button class="btn btn-sm btn-light border btn-action text-dark py-0 px-2"
-                                                style="font-size: 0.75rem;"
-                                                onclick="openLogsModal('@Uri.EscapeDataString(item.PhysicalPath)')"
-                                                title="Uygulama Log Klasörü">
-                                            <i class="bi bi-file-earmark-text me-1"></i> logs/
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td> *@
+
                                     <td class="text-center align-middle">
     
                                         <div class="d-flex flex-column align-items-center gap-1 py-1">

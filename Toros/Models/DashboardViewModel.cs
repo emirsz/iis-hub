@@ -4,6 +4,7 @@
     {
         public string MachineName { get; set; } = string.Empty;
         public string HostName { get; set; } = string.Empty;
+        public string CurrentAppPool { get; set; } = string.Empty;
         public List<IisAppViewModel> Applications { get; set; } = new();
     }
 }

@@ -84,8 +84,28 @@ namespace Toros.Services
             }
         }
 
+        private static bool IsCurrentApplicationPool(string poolName)
+        {
+            var currentPool = Environment.GetEnvironmentVariable("APP_POOL_ID");
+
+            return !string.IsNullOrWhiteSpace(currentPool) &&
+                string.Equals(
+                    poolName,
+                    currentPool,
+                    StringComparison.OrdinalIgnoreCase);
+        }
+
         public bool ToggleAppPoolState(string poolName)
         {
+            if (IsCurrentApplicationPool(poolName))
+            {
+                _log.WarnFormat(
+                    "Blocked attempt to stop current Application Pool. User: {0}, Pool: {1}",
+                    Environment.UserName,
+                    poolName);
+
+                return false;
+            }
             try
             {
                 using (ServerManager sm = new ServerManager())
@@ -94,9 +114,6 @@ namespace Toros.Services
                     if (pool == null) return false;
 
                     string actionState = "";
-
-                    // Havuz durmuşsa veya durduruluyorsa başlatacağız -> Started
-                    // Havuz çalışıyorsa durduracağız -> Stopped
 
                     if (pool.State == ObjectState.Started || pool.State == ObjectState.Starting)
                     {

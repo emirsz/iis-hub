@@ -21,6 +21,7 @@ namespace Toros.Controllers
             {
                 MachineName = Environment.MachineName,
                 HostName = Request.Host.Value ?? string.Empty,
+                CurrentAppPool = Environment.GetEnvironmentVariable("APP_POOL_ID") ?? string.Empty,
                 Applications = _iisService.GetIisApplications()
             };
             return View(model);
@@ -36,8 +37,28 @@ namespace Toros.Controllers
         [HttpPost]
         public IActionResult ToggleAppPoolState([FromBody] string poolName)
         {
+            var currentPool = Environment.GetEnvironmentVariable("APP_POOL_ID");
+            if (!string.IsNullOrWhiteSpace(currentPool) &&
+                string.Equals(
+                poolName,
+                currentPool,
+                StringComparison.OrdinalIgnoreCase))
+            {
+                return BadRequest(new
+                {
+                    success = false,
+                    message = "Uygulamanın kendi Application Pool'u durdurulamaz."
+                });
+            }
+
             bool result = _iisService.ToggleAppPoolState(poolName);
-            return Json(new { success = result, message = result ? "Pool durumu değiştirildi." : "İşlem Başarısız." });
+            return Json(new
+            {
+                success = result,
+                message = result
+                ? "Pool durumu değiştirildi."
+                : "İşlem Başarısız."
+            });
         }
 
         // Modal içine yüklenecek HTML içeriği

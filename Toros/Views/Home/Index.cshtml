@@ -5,7 +5,7 @@
     var stoppedCount = Model.Applications.Count(x => x.PoolState != "Started");
 }
 <script type="text/javascript">
-    var virtualPath = "/Toros"; 
+    var virtualPath = "/Toros";
 </script>
 
 <link rel="stylesheet"
@@ -70,6 +70,45 @@
         padding: 0.1rem 0.35rem;
         font-size: 0.68rem;
     }
+
+    .pool-btn {
+    transition: all 0.15s ease-in-out;
+    cursor: pointer;
+    }
+
+    .pool-btn:hover {
+        background-color: #0d6efd !important;
+        border-color: #0d6efd !important;
+        color: #ffffff !important;
+    }
+
+    .pool-btn:hover i {
+        color: #ffffff !important;
+    }
+
+    .pool-btn *::selection,
+    .pool-btn::selection {
+        background-color: #ffc107 !important;
+        color: #000000 !important;
+    }
+
+    #appsTable td,
+    #appsTable .btn,
+    #appsTable .pool-btn {
+        white-space: nowrap;
+    }
+
+    #appsTable .btn-action,
+    #appsTable .btn-sm {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    #appsTable .btn i,
+    #appsTable .pool-btn i {
+        flex-shrink: 0;
+    }
 </style>
 
 <div class="container-fluid py-3 px-lg-4">
@@ -78,7 +117,7 @@
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 pb-2 border-bottom">
         <div>
             <h4 class="fw-bold mb-1 d-flex align-items-center gap-2 fs-5">
-                <i class="bi bi-hdd-network text-primary"></i> 
+                <i class="bi bi-hdd-network text-primary"></i>
                 <svg width="1.5em" height="1.5em" fill="currentColor" class="text-secondary" viewBox="0 0 24 24" style="vertical-align: -0.25em;">
                     <path d="M4.5 12.5L1 18h4.5l1-1.5-1-1.5z" />
                     <path d="M11 8.2L6.5 15h3.5l1.5-3 1-1.5z" />
@@ -149,8 +188,8 @@
         </div>
         <!-- 4. Kart: Sunucu & Uygulama Logları -->
         <div class="col-12 col-sm-3">
-            <div class="card border-0 shadow-sm rounded-3 cursor-pointer" 
-                 onclick="openLogsModal()" 
+            <div class="card border-0 shadow-sm rounded-3 cursor-pointer"
+                 onclick="openLogsModal()"
                  style="cursor: pointer; transition: transform 0.15s ease-in-out;"
                  onmouseover="this.style.transform='translateY(-2px)'"
                  onmouseout="this.style.transform='translateY(0)'"
@@ -174,7 +213,7 @@
     <!-- Bildirim Rozeti -->
     <div id="alertBox" class="alert d-none shadow-sm py-2" role="alert" style="font-size: 0.85rem;"></div>
 
-<!-- Tablo Kartı -->
+    <!-- Tablo Kartı -->
     <div class="card border-0 shadow-sm rounded-3 overflow-hidden">
         <div class="card-header bg-white py-2 border-light d-flex flex-wrap align-items-center justify-content-between gap-2">
             <div class="input-group input-group-sm" style="max-width: 300px;">
@@ -182,8 +221,8 @@
                 <input type="text" id="searchInput" class="form-control bg-light border-start-0" placeholder="Site, path veya pool ara...">
             </div>
             <span class="text-muted" style="font-size: 0.78rem;">
-                <i class="bi bi-info-circle me-1"></i> 
-                Start/stop için durum butonuna, yeniden başlatmak için <b>Recycle</b> butonuna, 
+                <i class="bi bi-info-circle me-1"></i>
+                Start/stop için durum butonuna, yeniden başlatmak için <b>Recycle</b> butonuna,
                 <span class="badge bg-light text-secondary border fw-normal py-0 px-1 mx-1">
                     <i class="bi bi-gear-fill text-secondary"></i>
                 </span> <b>Pool Ayarları</b>,
@@ -197,75 +236,118 @@
             <div class="table-responsive">
                 <table class="table align-middle table-sm mb-0" id="appsTable">
                     <thead class="table-light text-muted text-uppercase" style="font-size: 0.72rem;">
-                        <tr>
+                        <!-- Sırrı burası: Satıra align-middle ekleyerek içindeki tüm th'leri kesin olarak ortalıyoruz -->
+                        <tr class="align-middle">
                             <th class="ps-3">Site & Path</th>
-                            <th>Application Pool</th>
-                            <th>Pipeline Mod</th>
-                            <th>Durum</th>
-                            <th>Eylemler</th>
-                            <th class="text-center">Web.Config</th>
-                            <th class="text-center">appsettings</th>
-                            <th class="text-center">log4net.config</th>
-                            <th class="text-center">bin</th>
-                            <th class="text-center">logs</th>
+                            <th class="ps-3">Application Pool</th>
+                            <th class="text-center">Site Özellikleri</th>
+                            <th class="text-center">Durum</th>
+                            <th class="text-center">Eylemler</th>
+
+                            <th class="text-center">
+                                <div class="d-flex flex-column align-items-center gap-1">
+                                    <span>Web.Config</span>
+                                    <span>AppSettings.Json</span>
+                                </div>
+                            </th>
+        
+                            <!-- th üzerindeki align-middle'ı kaldırabilirsiniz, üstteki tr artık bunu otomatik yapıyor -->
+                            <th class="text-center">
+                                <span>log4net.config</span>
+                            </th>
+        
+                            <th class="text-center">
+                                <div class="d-flex flex-column align-items-center gap-1">
+                                    <span>bin</span>
+                                    <span>logs</span>
+                                </div>
+                            </th>
                         </tr>
                     </thead>
+
                     <tbody>
                         @foreach (var item in Model.Applications)
                         {
                             var isRunning = item.PoolState == "Started";
+                            var isCurrentAppPool =
+                                !string.IsNullOrWhiteSpace(Model.CurrentAppPool) &&
+                                string.Equals(
+                                    item.AppPoolName,
+                                    Model.CurrentAppPool,
+                                    StringComparison.OrdinalIgnoreCase);
                             <tr class="hover-shadow">
                                 <td class="ps-3">
                                     <div class="fw-semibold text-dark">@item.SiteName</div>
                                     <div class="text-secondary font-monospace" style="font-size: 0.75rem;"><i class="bi bi-folder2 me-1"></i>@item.AppPath</div>
                                 </td>
-                                <td>
-                                    <div class="d-flex align-items-center gap-1">
-                                        <span class="badge bg-light text-secondary border fw-normal" style="font-size: 0.75rem;">
-                                            <i class="bi bi-server me-1"></i>@item.AppPoolName
-                                        </span>
-                                        <button type="button" class="btn btn-xs btn-outline-secondary border-0 p-0 text-muted"
-                                                style="font-size: 0.85rem; line-height: 1;"
-                                                onclick="openPoolSettingsModal('@item.AppPoolName')"
-                                                title="Application Pool Advanced Settings">
-                                            <i class="bi bi-gear-fill text-secondary"></i>
-                                        </button>
-                                        <button type="button" class="btn btn-xs btn-outline-primary border-0 p-0 text-primary ms-1"
-                                                style="font-size: 0.85rem; line-height: 1;"
-                                                onclick="openAppFeaturesModal('@item.SiteName', '@item.AppPath')"
-                                                title="Uygulama Özellikleri (Headers, Auth, Log)">
-                                            <i class="bi bi-sliders2"></i>
-                                        </button>
+
+
+                                <td class="ps-3">
+                                    <div class="d-flex align-items-center gap-2">
+                                        <div class="d-flex flex-column align-items-start">
+                                            <button type="button" 
+                                                    class="badge bg-light text-secondary border fw-normal pool-btn py-1 px-2 d-inline-flex align-items-center" 
+                                                    style="font-size: 0.72rem; user-select: text; -webkit-user-select: text; width: fit-content;"
+                                                    onclick="if (!window.getSelection().toString().trim()) { openPoolSettingsModal('@item.AppPoolName'); }"
+                                                    title="Application Pool Advanced Settings">
+                                                <span>@item.AppPoolName</span>
+                                                <i class="bi bi-gear-fill ms-1"></i>
+                                            </button>
+
+                                            @if (item.PipelineMode == "Integrated")
+                                            {
+                                                <span class="text-secondary font-monospace opacity-75 ps-1 mt-1" 
+                                                      style="font-size: 0.68rem; line-height: 1; letter-spacing: -0.02em;" 
+                                                      title="Pipeline Mode: Integrated">
+                                                    mode:integrated
+                                                </span>
+                                            }
+                                            else if (item.PipelineMode == "Classic")
+                                            {
+                                                <span class="text-secondary font-monospace opacity-75 ps-1 mt-1" 
+                                                      style="font-size: 0.68rem; line-height: 1; letter-spacing: -0.02em;" 
+                                                      title="Pipeline Mode: Classic">
+                                                    mode:classic
+                                                </span>
+                                            }
+                                        </div>
+
+                                        
                                     </div>
                                 </td>
-                                <td>
-                                    @if (item.PipelineMode == "Integrated")
+
+                                <td class="text-center">
+                                    <button type="button" class="btn btn-xs btn-outline-primary border-0 p-0 text-primary"
+                                            style="font-size: 0.85rem; line-height: 1;"
+                                            onclick="openAppFeaturesModal('@item.SiteName', '@item.AppPath')"
+                                            title="Uygulama Özellikleri (Headers, Auth, Log)">
+                                        <i class="bi bi-sliders2"></i>
+                                    </button>
+                                </td>
+
+                                <td class="text-center">
+                                    @if (isCurrentAppPool)
                                     {
-                                        <span class="badge bg-primary-subtle text-primary border border-primary-subtle fw-medium" style="font-size: 0.72rem;">
-                                            <i class="bi bi-gear-wide-connected me-1"></i>Integrated
-                                        </span>
-                                    }
-                                    else if (item.PipelineMode == "Classic")
-                                    {
-                                        <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle fw-medium" style="font-size: 0.72rem;">
-                                            <i class="bi bi-clock-history me-1"></i>Classic
+                                        <span class="badge rounded-pill bg-light text-secondary border px-2 py-1 d-inline-flex align-items-center shadow-sm"
+                                              style="font-size: 0.75rem; cursor: not-allowed;"
+                                              title="Uygulamanın kendi Application Pool'u (Kilitli)">
+                                            <i class="bi bi-lock-fill text-muted me-1" style="font-size: 0.7rem;"></i>
+                                            <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
+                                            @item.PoolState
                                         </span>
                                     }
                                     else
                                     {
-                                        <span class="text-muted">-</span>
+                                        <button class="btn btn-sm btn-action rounded-pill px-2 py-0 @(isRunning ? "btn-outline-success" : "btn-outline-danger")"
+                                                style="font-size: 0.75rem;"
+                                                onclick="toggleAppPoolState('@item.AppPoolName', this)"
+                                                title="Durumu değiştirmek için tıkla">
+                                            <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
+                                            @item.PoolState
+                                        </button>
                                     }
                                 </td>
-                                <td>
-                                    <button class="btn btn-sm btn-action rounded-pill px-2 py-0 @(isRunning ? "btn-outline-success" : "btn-outline-danger")"
-                                            style="font-size: 0.75rem;"
-                                            onclick="toggleAppPoolState('@item.AppPoolName', this)"
-                                            title="Durumu değiştirmek için tıkla">
-                                        <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
-                                        @item.PoolState
-                                    </button>
-                                </td>
-                                <td>
+                                <td class="text-center">
                                     <button class="btn btn-sm btn-action btn-outline-primary shadow-sm py-0 px-2"
                                             style="font-size: 0.75rem;"
                                             onclick="recycleAppPool('@item.AppPoolName', this)"
@@ -273,37 +355,43 @@
                                         <i class="bi bi-arrow-repeat me-1"></i> Recycle
                                     </button>
                                 </td>
-                                <td class="text-center">
-                                    @if (item.HasWebConfig)
-                                    {
-                                        <button class="btn btn-sm btn-light border btn-action text-primary py-0 px-2"
-                                                style="font-size: 0.75rem;"
-                                                onclick="openFileModal(virtualPath + '/Home/ViewConfigFile', '@Uri.EscapeDataString(item.WebConfigPath)', 'Web.config')">
-                                            <i class="bi bi-file-earmark-code me-1"></i> web.config
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
-                                <td class="text-center">
-                                    @if (item.HasAppSettings)
-                                    {
-                                        <button class="btn btn-sm btn-light border btn-action text-success py-0 px-2"
-                                                style="font-size: 0.75rem;"
-                                                onclick="openFileModal(virtualPath + '/Home/ViewConfigFile',
-                                                    '@Uri.EscapeDataString(item.AppSettingsPath)',
-                                                    'appsettings.json')"
-                                                title="appsettings.json dosyasını görüntüle">
-                                            <i class="bi bi-filetype-json me-1"></i> appsettings
-                                        </button>
-                                    }
-                                    else
-                                    {
-                                        <span class="text-muted">-</span>
-                                    }
-                                </td>
+                                
+                                    <td class="text-center align-middle">
+    
+                                        <div class="d-flex flex-column align-items-center gap-1 py-1">
+        
+                                            @if (item.HasWebConfig)
+                                            {
+                                                <button class="btn btn-sm btn-light border btn-action text-primary py-0 px-2"
+                                                        style="font-size: 0.75rem; min-width: 110px;"
+                                                        onclick="openFileModal(virtualPath + '/Home/ViewConfigFile', '@Uri.EscapeDataString(item.WebConfigPath)', 'Web.config')">
+                                                    <i class="bi bi-file-earmark-code me-1"></i>web.config
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+    
+                                            @if (item.HasAppSettings)
+                                            {
+                                                <button class="btn btn-sm btn-light border btn-action text-success py-0 px-2"
+                                                        style="font-size: 0.75rem; min-width: 110px;"
+                                                        onclick="openFileModal(virtualPath + '/Home/ViewConfigFile', '@Uri.EscapeDataString(item.AppSettingsPath)', 'appsettings.json')"
+                                                        title="appsettings.json dosyasını görüntüle">
+                                                    <i class="bi bi-filetype-json me-1"></i>appsettings
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                    <span class="text-muted">-</span>
+                                                
+                                            }
+        
+                                        </div>
+                                    </td>
+
+                                
                                 <td class="text-center">
                                     @if (item.HasLog4NetConfig)
                                     {
@@ -318,7 +406,7 @@
                                         <span class="text-muted">-</span>
                                     }
                                 </td>
-                                <td class="text-center">
+@*                                 <td class="text-center">
                                     @if (item.HasBinFolder)
                                     {
                                         <button class="btn btn-sm btn-light border btn-action text-secondary py-0 px-2"
@@ -346,7 +434,40 @@
                                     {
                                         <span class="text-muted">-</span>
                                     }
-                                </td>
+                                </td> *@
+                                    <td class="text-center align-middle">
+    
+                                        <div class="d-flex flex-column align-items-center gap-1 py-1">
+        
+                                            @if (item.HasBinFolder)
+                                            {
+                                                <button class="btn btn-sm btn-light border btn-action text-primary py-0 px-2"
+                                                        style="font-size: 0.75rem; min-width: 110px;"
+                                                        onclick="openBinModal(virtualPath + '/Home/ViewBinFolder', '@Uri.EscapeDataString(item.BinFolderPath)')">
+                                                    <i class="bi bi-file-earmark-code me-1"></i>bin/
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                <span class="text-muted">-</span>
+                                            }
+    
+                                            @if (item.HasLogsFolder)
+                                            {
+                                                <button class="btn btn-sm btn-light border btn-action text-success py-0 px-2"
+                                                        style="font-size: 0.75rem; min-width: 110px;"
+                                                        onclick="openLogsModal('@Uri.EscapeDataString(item.PhysicalPath)')">
+                                                    <i class="bi bi-filetype-json me-1"></i>logs/
+                                                </button>
+                                            }
+                                            else
+                                            {
+                                                    <span class="text-muted">-</span>
+                                                
+                                            }
+        
+                                        </div>
+                                    </td>
                             </tr>
                         }
                     </tbody>
@@ -544,7 +665,7 @@
             btn.innerHTML = `<span class="spinner-border spinner-border-sm me-1" style="width: 0.8rem; height: 0.8rem;"></span> Yenileniyor...`;
 
             try {
-                const res = await fetch(virtualPath +'/Home/RecycleAppPool', {
+                const res = await fetch(virtualPath + '/Home/RecycleAppPool', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify(appPoolName)
@@ -599,10 +720,10 @@
 
         function showLoadingInModal() {
             modalContent.innerHTML = `
-                        <div class="modal-body text-center py-5">
-                            <div class="spinner-border text-primary" role="status"></div>
-                            <p class="mt-2 mb-0 text-muted small">Dosya içeriği yükleniyor...</p>
-                        </div>`;
+                                <div class="modal-body text-center py-5">
+                                    <div class="spinner-border text-primary" role="status"></div>
+                                    <p class="mt-2 mb-0 text-muted small">Dosya içeriği yükleniyor...</p>
+                                </div>`;
             bsModal.show();
         }
 

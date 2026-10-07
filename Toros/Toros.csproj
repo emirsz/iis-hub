@@ -13,6 +13,7 @@
 
   <ItemGroup>
     <Folder Include="wwwroot\lib\bootstrap-icons\font\fonts\" />
+    <Folder Include="wwwroot\images\" />
   </ItemGroup>
 
 </Project>

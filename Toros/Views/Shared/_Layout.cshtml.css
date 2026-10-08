@@ -45,4 +45,10 @@ button.accept-policy {
     white-space: normal;
     line-height: normal;
     flex-shrink: 0;
+
+    height: 160px;
+    display: flex;
+    align-items: flex-end;
+    padding-bottom: 25px;
+    box-sizing: border-box;
 }

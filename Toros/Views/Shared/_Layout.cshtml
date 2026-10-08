@@ -9,21 +9,21 @@
     <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
     <link rel="stylesheet" href="~/Toros.styles.css" asp-append-version="true" />
 </head>
- 
-<body class="d-flex flex-column min-vh-100">
+
+<body class="d-flex flex-column min-vh-100"
+      style="background-image: url('@Url.Content("~/images/toros_mountains.png")');
+    background-repeat: no-repeat;
+    background-position: center bottom;
+    background-size: 100% 160px;
+    background-attachment: fixed;
+    background-color: #fdfbfb;">
     <div class="container flex-grow-1">
         <main role="main" class="pb-3">
             @RenderBody()
         </main>
     </div>
 
-    <footer class="footer text-muted border-0"
-            style="background: url('@Url.Content("~/images/toros_mountains.png")') no-repeat center bottom;
-        background-size: 100% 160px;
-        height: 160px;
-        display: flex;
-        align-items: flex-end;
-        padding-bottom: 25px;">
+    <footer class="footer text-muted border-0">
         <div class="container">
             &copy; 2026 - Toros
         </div>

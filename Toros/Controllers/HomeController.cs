@@ -19,7 +19,7 @@ namespace Toros.Controllers
         {
             var model = new DashboardViewModel
             {
-                MachineName = Environment.MachineName,
+                MachineName = HttpContext?.User?.Identity?.Name ?? Environment.MachineName,
                 HostName = Request.Host.Value ?? string.Empty,
                 CurrentAppPool = Environment.GetEnvironmentVariable("APP_POOL_ID") ?? string.Empty,
                 Applications = _iisService.GetIisApplications()
@@ -30,7 +30,8 @@ namespace Toros.Controllers
         [HttpPost]
         public IActionResult RecycleAppPool([FromBody] string poolName)
         {
-            bool result = _iisService.RecycleAppPool(poolName);
+            var userName = GetUserName();
+            bool result = _iisService.RecycleAppPool(poolName, userName);
             return Json(new { success = result, message = result ? $"{poolName} başarıyla recycle edildi." : "İşlem Başarısız." });
         }
 
@@ -50,8 +51,8 @@ namespace Toros.Controllers
                     message = "Uygulamanın kendi Application Pool'u durdurulamaz."
                 });
             }
-
-            bool result = _iisService.ToggleAppPoolState(poolName);
+            var userName = GetUserName();
+            bool result = _iisService.ToggleAppPoolState(poolName, userName);
             return Json(new
             {
                 success = result,
@@ -59,6 +60,11 @@ namespace Toros.Controllers
                 ? "Pool durumu değiştirildi."
                 : "İşlem Başarısız."
             });
+        }
+
+        private string GetUserName()
+        {
+            return HttpContext?.User?.Identity?.Name ?? Environment.UserName;
         }
 
         // Modal içine yüklenecek HTML içeriği

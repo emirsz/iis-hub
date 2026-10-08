@@ -213,15 +213,15 @@
                  style="cursor: pointer; transition: transform 0.15s ease-in-out;"
                  onmouseover="this.style.transform='translateY(-2px)'"
                  onmouseout="this.style.transform='translateY(0)'"
-                 title="Tüm Logları Görüntüle">
+                 title="Logları Görüntüle">
                 <div class="card-body py-2 px-3 d-flex align-items-center justify-content-between">
                     <div class="d-flex align-items-center">
                         <div class="p-2 bg-info-subtle text-info rounded-3 me-3">
                             <i class="bi bi-journal-code fs-5"></i>
                         </div>
                         <div>
-                            <div class="text-muted fw-medium" style="font-size: 0.75rem;">Sistem & Uygulama</div>
-                            <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.05rem;">Log Viewer</h5>
+                            <div class="text-muted fw-medium" style="font-size: 0.75rem;">Toros</div>
+                            <h5 class="fw-bold mb-0 text-dark" style="font-size: 1.05rem;">Logları Görüntüle</h5>
                         </div>
                     </div>
                     <i class="bi bi-chevron-right text-muted small"></i>
@@ -314,8 +314,8 @@
                                                     style="font-size: 0.72rem; user-select: text; -webkit-user-select: text; width: fit-content;"
                                                     onclick="if (!window.getSelection().toString().trim()) { openPoolSettingsModal('@item.AppPoolName'); }"
                                                     title="Application Pool Advanced Settings">
+                                                <i class="bi bi-gear-fill me-1" style="color: dodgerblue;"></i>
                                                 <span>@item.AppPoolName</span>
-                                                <i class="bi bi-gear-fill ms-1" style="color: dodgerblue;"></i>
                                             </button>
 
                                             @if (item.PipelineMode == "Integrated")

@@ -98,7 +98,7 @@ namespace Toros.Services
             return list;
         }
 
-        public bool RecycleAppPool(string poolName)
+        public bool RecycleAppPool(string poolName, string userName)
         {
             try
             {
@@ -109,7 +109,7 @@ namespace Toros.Services
 
                     pool.Recycle();
 
-                    _log.InfoFormat("State: Recycle User: {0} Pool Name: {1}", Environment.UserName, poolName);
+                    _log.InfoFormat("State: Recycle User: {0} Pool Name: {1}", userName, poolName);
                     return true;
                 }
             }
@@ -130,13 +130,13 @@ namespace Toros.Services
                     StringComparison.OrdinalIgnoreCase);
         }
 
-        public bool ToggleAppPoolState(string poolName)
+        public bool ToggleAppPoolState(string poolName, string userName)
         {
             if (IsCurrentApplicationPool(poolName))
             {
                 _log.WarnFormat(
                     "Blocked attempt to stop current Application Pool. User: {0}, Pool: {1}",
-                    Environment.UserName,
+                    userName,
                     poolName);
 
                 return false;
@@ -161,7 +161,7 @@ namespace Toros.Services
                         actionState = "Started";
                     }
 
-                    _log.InfoFormat("State: {0} User: {1} Pool Name: {2}", actionState, Environment.UserName, poolName);
+                    _log.InfoFormat("State: {0} User: {1} Pool Name: {2}", actionState, userName, poolName);
                     return true;
                 }
             }

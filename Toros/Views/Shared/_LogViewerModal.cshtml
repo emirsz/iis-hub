@@ -60,27 +60,6 @@
                         <span># Son @Model.LogLines.Count satır gösteriliyor</span>
                         <span class="badge bg-secondary-subtle text-dark">Canlı Okuma</span>
                     </div>
-                    @* @foreach (var line in Model.LogLines)
-                    {
-                        <div class="text-break py-0" style="line-height: 1.45;">
-                            @if (line.Contains("ERROR", StringComparison.OrdinalIgnoreCase) || line.Contains(" 500 ") || line.Contains("Exception", StringComparison.OrdinalIgnoreCase))
-                            {
-                                <span class="text-danger fw-bold">@line</span>
-                            }
-                            else if (line.Contains("WARN", StringComparison.OrdinalIgnoreCase) || line.Contains(" 404 ") || line.Contains(" 401 "))
-                            {
-                                <span class="text-warning">@line</span>
-                            }
-                            else if (line.Contains("Recycle", StringComparison.OrdinalIgnoreCase) || line.Contains("State:", StringComparison.OrdinalIgnoreCase))
-                            {
-                                <span class="text-info">@line</span>
-                            }
-                            else
-                            {
-                                <span class="text-light">@line</span>
-                            }
-                        </div>
-                    } *@
                     @foreach (var line in Model.LogLines)
                     {
                         <div class="text-break py-0" style="line-height: 1.45;">
@@ -98,17 +77,17 @@
                             }
                             else if (line.Contains("Recycle", StringComparison.OrdinalIgnoreCase))
                             {
-                                <span class="fw-bold" style="color: #c084fc;">@line</span>
+                                <span class="text-info" >@line</span>
                             }
                             else if (line.Contains("Stop", StringComparison.OrdinalIgnoreCase) ||
                                      line.Contains("Stopped", StringComparison.OrdinalIgnoreCase))
                             {
-                                <span class="text-warning fw-bold">@line</span>
+                                <span class="fw-bold" style="color: #FF7F7F;">@line</span>
                             }
                             else if (line.Contains("Start", StringComparison.OrdinalIgnoreCase) ||
                                      line.Contains("Started", StringComparison.OrdinalIgnoreCase))
                             {
-                                <span class="text-info">@line</span>
+                                <span class="fw-bold" style="color: #66ff00;">@line</span>
                             }
                             else if (line.Contains("State:", StringComparison.OrdinalIgnoreCase))
                             {

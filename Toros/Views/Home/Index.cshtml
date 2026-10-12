@@ -269,8 +269,10 @@
                                 </div>
                             </th>
                             <th class="text-center">Durum</th>
-                            <th class="text-center">Eylemler</th>
-
+                            @if (Model.CanRecycleAppPools)
+                            {
+                                <th class="text-center">Eylemler</th>
+                            }
                             <th class="text-center">
                                 <div class="d-flex flex-column align-items-center gap-1">
                                     Config
@@ -359,25 +361,38 @@
                                             @item.PoolState
                                         </span>
                                     }
-                                    else
+                                    else if (!Model.CanToggleAppPoolsState)
                                     {
-                                        <button class="btn btn-sm btn-action rounded-pill px-2 py-0 @(isRunning ? "btn-outline-success" : "btn-outline-danger")"
-                                                style="font-size: 0.75rem;"
-                                                onclick="toggleAppPoolState('@item.AppPoolName', this)"
-                                                title="Durumu değiştirmek için tıkla">
+                                        <span class="badge rounded-pill bg-light text-secondary border px-2 py-1 d-inline-flex align-items-center shadow-sm"
+                                              style="font-size: 0.75rem; cursor: not-allowed;"
+                                              title="Start/Stop işlemi devre dışı">
                                             <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
                                             @item.PoolState
-                                        </button>
+                                        </span>
+                                    }
+                                    else
+                                    {
+                                        <button class="btn btn-sm btn-outline-@(isRunning ? "success" : "danger") shadow-sm py-0 px-2 d-inline-flex align-items-center"
+                                                   style="font-size: 0.75rem;"
+                                                   onclick="toggleAppPoolState('@item.AppPoolName', this)"
+                                                   title="Start/Stop işlemi">
+                                        <span class="pulse-indicator @(isRunning ? "pulse-started" : "pulse-stopped") me-1"></span>
+                                        @item.PoolState
+                                    </button>
                                     }
                                 </td>
-                                <td class="text-center">
-                                    <button class="btn btn-sm btn-action btn-outline-primary shadow-sm py-0 px-2"
-                                            style="font-size: 0.75rem;"
-                                            onclick="recycleAppPool('@item.AppPoolName', this)"
-                                            title="Havuzu yeniden başlat">
-                                        <i class="bi bi-arrow-repeat me-1"></i> Recycle
-                                    </button>
-                                </td>
+
+                                @if (Model.CanRecycleAppPools)
+                                {
+                                    <td class="text-center">
+                                        <button class="btn btn-sm btn-action btn-outline-primary shadow-sm py-0 px-2"
+                                                style="font-size: 0.75rem;"
+                                                onclick="recycleAppPool('@item.AppPoolName', this)"
+                                                title="Havuzu yeniden başlat">
+                                            <i class="bi bi-arrow-repeat me-1"></i> Recycle
+                                        </button>
+                                    </td>
+                                }
 
                                 <td class="text-center align-middle">
 

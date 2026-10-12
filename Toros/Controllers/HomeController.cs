@@ -8,11 +8,16 @@ namespace Toros.Controllers
     {
         private readonly IIisService _iisService;
         private readonly IFileViewerService _fileViewerService;
+        private readonly IConfiguration _configuration;
 
-        public HomeController(IIisService iisService, IFileViewerService fileViewerService)
+        public HomeController(
+            IIisService iisService, 
+            IFileViewerService fileViewerService,
+            IConfiguration configuration)
         {
             _iisService = iisService;
             _fileViewerService = fileViewerService;
+            _configuration = configuration;
         }
 
         public IActionResult Index()
@@ -22,7 +27,11 @@ namespace Toros.Controllers
                 MachineName = HttpContext?.User?.Identity?.Name ?? Environment.MachineName,
                 HostName = Request.Host.Value ?? string.Empty,
                 CurrentAppPool = Environment.GetEnvironmentVariable("APP_POOL_ID") ?? string.Empty,
-                Applications = _iisService.GetIisApplications()
+                Applications = _iisService.GetIisApplications(),
+                CanRecycleAppPools =
+                    _configuration.GetValue<bool>("appsettings:RecycleIsVisible"),
+                CanToggleAppPoolsState =
+                    _configuration.GetValue<bool>("appsettings:ToggleIsVisible")
             };
             return View(model);
         }
@@ -30,6 +39,10 @@ namespace Toros.Controllers
         [HttpPost]
         public IActionResult RecycleAppPool([FromBody] string poolName)
         {
+            if(!_configuration.GetValue<bool>("appsettings:RecycleIsVisible"))
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { success = false, message = "Recycle işlemi devre dışı." });
+
             var userName = GetUserName();
             bool result = _iisService.RecycleAppPool(poolName, userName);
             return Json(new { success = result, message = result ? $"{poolName} başarıyla recycle edildi." : "İşlem Başarısız." });
@@ -38,6 +51,10 @@ namespace Toros.Controllers
         [HttpPost]
         public IActionResult ToggleAppPoolState([FromBody] string poolName)
         {
+            if (!_configuration.GetValue<bool>("appsettings:ToggleIsVisible"))
+                return StatusCode(StatusCodes.Status403Forbidden,
+                    new { success = false, message = "Start/Stop işlemi devre dışı." });
+
             var currentPool = Environment.GetEnvironmentVariable("APP_POOL_ID");
             if (!string.IsNullOrWhiteSpace(currentPool) &&
                 string.Equals(

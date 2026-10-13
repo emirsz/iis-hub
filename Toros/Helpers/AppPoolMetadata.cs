@@ -30,7 +30,7 @@ namespace Toros.Helpers
             { "cpu.limit", "Limit (percent)" },
             { "cpu.resetInterval", "Limit Interval (minutes)" },
             { "cpu.action", "Limit Action" },
-            { "cpu.smpProcessorAffinityMask2", "Processor Affinity Mask (64-bit)" }, // bazı sürümlerde bu isimle geçer
+            { "cpu.smpProcessorAffinityMask2", "Processor Affinity Mask (64-bit)" },
             { "cpu.processorGroup", "Processor Group" },
             { "cpu.numaNodeAssignment", "NUMA Node Assignment" },
             { "cpu.numaNodeAffinityMode", "NUMA Node Affinity Mode" },

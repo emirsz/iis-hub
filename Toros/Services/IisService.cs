@@ -209,7 +209,7 @@ namespace Toros.Services
                 }
 
                 // 1. (Genel) Özellikler
-                var generalCat = new PoolSettingCategory { CategoryName = "(Genel)" };
+                var generalCat = new PoolSettingCategory { CategoryName = "General" };
                 ProcessAttributes(pool, "", generalCat.Settings);
                 model.Categories.Add(generalCat);
 
@@ -258,20 +258,16 @@ namespace Toros.Services
             {
                 using (var sm = new Microsoft.Web.Administration.ServerManager())
                 {
-                    // Path formatını hazırlama (Örn: "/AppPool" veya "/")
                     string normalizedPath = string.IsNullOrWhiteSpace(appPath) ? "/" : appPath.Trim();
                     if (!normalizedPath.StartsWith("/")) normalizedPath = "/" + normalizedPath;
                     if (normalizedPath.Length > 1 && normalizedPath.EndsWith("/")) normalizedPath = normalizedPath.TrimEnd('/');
 
-                    // 1. Web konfigürasyonunu alıyoruz
                     var config = sm.GetWebConfiguration(siteName, normalizedPath);
 
-                    // 2. Doğru ana bölüm: system.webServer/httpProtocol
                     var httpProtocolSection = config.GetSection("system.webServer/httpProtocol");
 
                     if (httpProtocolSection != null)
                     {
-                        // 3. customHeaders bu bölümün altındaki bir ögedir
                         var customHeadersElement = httpProtocolSection.GetChildElement("customHeaders");
                         if (customHeadersElement != null)
                         {

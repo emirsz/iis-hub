@@ -510,14 +510,11 @@
         function loadMonaco() {
             if (!monacoLoadTask) {
                 monacoLoadTask = new Promise((resolve, reject) => {
-                    // 1. Monaco zaten window üzerinde tanımlıysa direkt dön
                     if (window.monaco) {
                         resolve(window.monaco);
                         return;
                     }
 
-                    // 2. Monaco'nun RequireJS config'ine base path'i verin
-                    // Not: virtualPath sonunda slash yoksa ekleyin
                     const basePath = (virtualPath || '').replace(/\/$/, '') + '/monaco/min/vs';
 
                     window.require.config({
@@ -526,7 +523,6 @@
                         }
                     });
 
-                    // 3. Modülü 'vs/editor/editor.main' alias'ı ile yükleyin
                     window.require(['vs/editor/editor.main'], function() {
                         if (window.monaco) {
                             resolve(window.monaco);

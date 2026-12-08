@@ -22,8 +22,6 @@ It eliminates the need to open an RDP connection to servers for routine status c
 
 ![web.config](images/webconfig.png)
 
-![appsettings.json](images/appsettings.png)
-
 ![log4net.config](images/log4net.png)
 
 ![Audit Logs](images/appselflog.png)
